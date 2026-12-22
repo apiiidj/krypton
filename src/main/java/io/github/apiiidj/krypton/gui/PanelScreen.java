@@ -307,7 +307,7 @@ public abstract class PanelScreen extends WidgetScreen {
     }
 
     protected boolean chip(String id, double x, double y, double height, String label, boolean filled, Runnable onPress) {
-        return chip(id, x, y, height, chipWidth(label), height, label, filled, onPress);
+        return chip(id, x, y, height, chipWidth(label), label, filled, onPress);
     }
 
     protected boolean iconButton(Object id, int icon, double x, double y, double size, int color, String tooltip, Runnable action) {
