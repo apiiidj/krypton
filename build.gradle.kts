@@ -189,6 +189,12 @@ tasks.withType<JavaCompile>().configureEach {
     dependsOn(fetchNestedJars)
 }
 
+// Loom reads the downloaded jars when it builds its remap classpath. Declaring the producer
+// explicitly keeps Gradle's task-input validation happy on a clean build.
+tasks.matching { it.name == "generateRemapClasspath" }.configureEach {
+    dependsOn(fetchNestedJars)
+}
+
 tasks.processResources {
     dependsOn(fetchNestedJars)
     from(nestedDir) {
