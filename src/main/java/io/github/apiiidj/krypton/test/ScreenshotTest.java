@@ -136,7 +136,23 @@ public final class ScreenshotTest {
         double windowX = framebufferX * window.getWidth() / (double) window.getFramebufferWidth();
         double windowY = framebufferY * window.getHeight() / (double) window.getFramebufferHeight();
         GLFW.glfwSetCursorPos(window.getHandle(), windowX, windowY);
+        setMousePosition(client, windowX, windowY);
         if (client.currentScreen != null) client.currentScreen.mouseMoved(windowX, windowY);
+    }
+
+    /** GLFW warps are not always picked up under a virtual display, so set the fields directly. */
+    private static void setMousePosition(MinecraftClient client, double windowX, double windowY) {
+        try {
+            var mouse = client.mouse.getClass();
+            var x = mouse.getDeclaredField("x");
+            x.setAccessible(true);
+            x.setDouble(client.mouse, windowX);
+            var y = mouse.getDeclaredField("y");
+            y.setAccessible(true);
+            y.setDouble(client.mouse, windowY);
+        } catch (ReflectiveOperationException e) {
+            LoggerFactory.getLogger("Krypton").warn("Could not set the test mouse position", e);
+        }
     }
 
     private static void click(MinecraftClient client, double framebufferX, double framebufferY, int button) {

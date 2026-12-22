@@ -36,51 +36,15 @@ configurations {
     include.configure { extendsFrom(modInclude) }
 }
 
-dependencies {
-    minecraft(libs.minecraft)
-    mappings(variantOf(libs.yarn) { classifier("v2") })
-    modImplementation(libs.fabric.loader)
-
-    val fapi = libs.versions.fabric.api.get()
-    modImplementation(fabricApi.module("fabric-key-binding-api-v1", fapi))
-    modImplementation(fabricApi.module("fabric-lifecycle-events-v1", fapi))
-
-    modInclude("meteordevelopment:meteor-client:1.21.11-SNAPSHOT")
-    modCompileOnly("meteordevelopment:orbit:0.2.4")
-
-    val mixinsquared = "com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.7-beta.1"
-    implementation(mixinsquared)
-    include(mixinsquared)
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-}
-
-loom {
-    runs {
-        register("ScreenTest") {
-            client()
-            runDir("run-screen-test")
-            vmArg("-Dkrypton.screenshots=true")
-            programArg("--width")
-            programArg("1920")
-            programArg("--height")
-            programArg("1080")
-        }
-    }
-}
-
 // Upstream mod jars that Krypton ships unchanged, jar-in-jar. URLs and hashes are pinned so
 // every build bundles exactly the same files; they are fetched at build time, never committed.
-data class NestedJar(val fileName: String, val url: String, val sha256: String)
+data class NestedJar(val fileName: String, val url: String, val sha256: String, val devMod: Boolean = true)
 
 val nestedJars = listOf(
     NestedJar(
         "fabric-api-0.141.7+1.21.11.jar",
         "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7%2B1.21.11/fabric-api-0.141.7%2B1.21.11.jar",
-        "63bcf20cf433fd6eade427be0303827b0b84c2bc48669a40037276c5e339c6be"
+        "63bcf20cf433fd6eade427be0303827b0b84c2bc48669a40037276c5e339c6be", devMod = false
     ),
     NestedJar(
         "baritone-meteor.jar",
@@ -142,6 +106,48 @@ fun sha256(file: File): String {
         }
     }
     return digest.digest().joinToString("") { "%02x".format(it) }
+}
+
+dependencies {
+    minecraft(libs.minecraft)
+    mappings(variantOf(libs.yarn) { classifier("v2") })
+    modImplementation(libs.fabric.loader)
+
+    val fapi = libs.versions.fabric.api.get()
+    modImplementation(fabricApi.module("fabric-key-binding-api-v1", fapi))
+    modImplementation(fabricApi.module("fabric-lifecycle-events-v1", fapi))
+
+    modInclude("meteordevelopment:meteor-client:1.21.11-SNAPSHOT")
+    modCompileOnly("meteordevelopment:orbit:0.2.4")
+
+    val mixinsquared = "com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.7-beta.1"
+    implementation(mixinsquared)
+    include(mixinsquared)
+
+    // The bundled mods, so dev runs (and the screenshot test) load the whole bundle.
+    val nestedFiles = nestedDir.get().asFile
+    for (jar in nestedJars.filter { it.devMod }) {
+        add("modImplementation", files(File(nestedFiles, jar.fileName))) { builtBy("fetchNestedJars") }
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+loom {
+    runs {
+        register("ScreenTest") {
+            client()
+            runDir("run-screen-test")
+            vmArg("-Dkrypton.screenshots=true")
+            programArg("--width")
+            programArg("1920")
+            programArg("--height")
+            programArg("1080")
+        }
+    }
 }
 
 val fetchNestedJars = tasks.register("fetchNestedJars") {
