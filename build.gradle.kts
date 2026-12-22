@@ -68,37 +68,37 @@ val nestedJars = listOf(
     NestedJar(
         "glazed-1.21.11-n-17.2.jar",
         "https://github.com/realnnpg/glazed/releases/download/v17.2/glazed-1.21.11-n-17.2.jar",
-        "a6a80bc654edf6bfe8c6f9eaab8ccc4d2928d45aa68a5f048f3a4bcdb2ef753b"
+        "a6a80bc654edf6bfe8c6f9eaab8ccc4d2928d45aa68a5f048f3a4bcdb2ef753b", devMod = false
     ),
     NestedJar(
         "meteor-rejects-addon-0.3.jar",
         "https://github.com/AntiCope/meteor-rejects/releases/download/latest-1.21.11/meteor-rejects-addon-0.3.jar",
-        "7aa5e6c22664eeea6f2927727c82c67206c29495eebbb2e3c29e8c134278d94f"
+        "7aa5e6c22664eeea6f2927727c82c67206c29495eebbb2e3c29e8c134278d94f", devMod = false
     ),
     NestedJar(
         "meteorist-1.21.11-2.jar",
         "https://github.com/Zgoly/Meteorist/releases/download/v1.21.11-2/meteorist-1.21.11-2.jar",
-        "f83fbd14d545f69d2ebe4be3055d9ddbff03466ff1998cf76f273db51e2ad7a4"
+        "f83fbd14d545f69d2ebe4be3055d9ddbff03466ff1998cf76f273db51e2ad7a4", devMod = false
     ),
     NestedJar(
         "MeteorAdditions-1.2.0.jar",
         "https://github.com/JFronny/MeteorAdditions/releases/download/latest-1.21.11/MeteorAdditions-1.2.0.jar",
-        "7c9c02bd31d5bc2a52c2168ac8b4590f2be53ff6281af2a14d82bbff51869754", devMod = false
+        "7c9c02bd31d5bc2a52c2168ac8b4590f2be53ff6281af2a14d82bbff51869754"
     ),
     NestedJar(
         "nerv-printer-1.21.11.jar",
         "https://github.com/Julflips/nerv-printer-addon/releases/download/1.21.11/nerv-printer-1.21.11.jar",
-        "70afa933ac321a6861403c6c615e4f699227562bb6f68e443d61309b3cea51f4"
+        "70afa933ac321a6861403c6c615e4f699227562bb6f68e443d61309b3cea51f4", devMod = false
     ),
     NestedJar(
         "asteroide-0.2.4-1.21.11.jar",
         "https://github.com/asteroide-development/Asteroide/releases/download/v0.2.4/asteroide-0.2.4-1.21.11.jar",
-        "7adcf18171134853bd6b21b8b237e4f3ea1559b0e96f2c53b975c9496e072eb2"
+        "7adcf18171134853bd6b21b8b237e4f3ea1559b0e96f2c53b975c9496e072eb2", devMod = false
     ),
     NestedJar(
         "villager-roller-1.4.18+mc1.21.11-rev.82b8feb.jar",
         "https://github.com/maxsupermanhd/meteor-villager-roller/releases/download/1.4.18/villager-roller-1.4.18%2Bmc1.21.11-rev.82b8feb.jar",
-        "32764c8e3e4abd55ed2432edc6bb28e79ec665014f9c27f9f0b24a06fb5ef088"
+        "32764c8e3e4abd55ed2432edc6bb28e79ec665014f9c27f9f0b24a06fb5ef088", devMod = false
     )
 )
 
