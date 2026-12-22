@@ -3,6 +3,12 @@ name: build
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
 
 permissions:
   contents: write
@@ -65,3 +71,25 @@ jobs:
             build.log
             run-screen-test/screenshots/**
           if-no-files-found: warn
+
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: krypton-build
+          path: artifacts
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          JAR=$(find artifacts -name 'krypton-*.jar' -print -quit)
+          test -n "$JAR"
+          gh release create "$TAG" "$JAR" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Krypton $TAG" \
+            --notes "Krypton $TAG — Meteor Client (MC 1.21.11) with Glazed, OpSec and more bundled jar-in-jar, behind the Krypton Material 3 GUI (Right Ctrl). See the README for contents and details."
