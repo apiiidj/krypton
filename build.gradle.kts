@@ -134,6 +134,9 @@ dependencies {
     // crashes on startup without it. Runtime-only: in the released jar it stays nested
     // inside Baritone's own jar.
     runtimeOnly("dev.babbaj:nether-pathfinder:1.4.1")
+    // Asteroide connects its chat relay at init and links Java-WebSocket eagerly; in the
+    // released jar the library stays nested inside Asteroide's own jar.
+    runtimeOnly("org.java-websocket:Java-WebSocket:1.5.4")
 
     val mixinsquared = "com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.7-beta.1"
     implementation(mixinsquared)
