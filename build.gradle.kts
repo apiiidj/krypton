@@ -127,7 +127,7 @@ dependencies {
     // The bundled mods, so dev runs (and the screenshot test) load the whole bundle.
     val nestedFiles = nestedDir.get().asFile
     for (jar in nestedJars.filter { it.devMod }) {
-        add("modImplementation", files(File(nestedFiles, jar.fileName)))?.builtBy("fetchNestedJars")
+        add("modImplementation", files(File(nestedFiles, jar.fileName)))
     }
 }
 
@@ -175,6 +175,10 @@ val fetchNestedJars = tasks.register("fetchNestedJars") {
             }
         }
     }
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    dependsOn(fetchNestedJars)
 }
 
 tasks.processResources {
