@@ -116,6 +116,11 @@ dependencies {
     val fapi = libs.versions.fabric.api.get()
     modImplementation(fabricApi.module("fabric-key-binding-api-v1", fapi))
     modImplementation(fabricApi.module("fabric-lifecycle-events-v1", fapi))
+    // Modules the bundled mods use at runtime; in dev the full Fabric API jar's nested
+    // modules are not loaded, so they are declared individually here.
+    modImplementation(fabricApi.module("fabric-item-group-api-v1", fapi))
+    modImplementation(fabricApi.module("fabric-networking-api-v1", fapi))
+    modImplementation(fabricApi.module("fabric-command-api-v2", fapi))
 
     modInclude("meteordevelopment:meteor-client:1.21.11-SNAPSHOT")
     modCompileOnly("meteordevelopment:orbit:0.2.4")
