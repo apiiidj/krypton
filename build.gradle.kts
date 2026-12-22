@@ -26,6 +26,11 @@ repositories {
         name = "bawnorton"
         url = uri("https://maven.bawnorton.com/releases")
     }
+    maven {
+        // Hosts nether-pathfinder, which Baritone's elytra process loads on startup.
+        name = "babbaj"
+        url = uri("https://babbaj.github.io/maven/")
+    }
     mavenCentral()
 }
 
@@ -124,6 +129,11 @@ dependencies {
 
     modInclude("meteordevelopment:meteor-client:1.21.11-SNAPSHOT")
     modCompileOnly("meteordevelopment:orbit:0.2.4")
+
+    // Baritone touches NetherPathfinder during BaritoneAPI's static init, so the dev client
+    // crashes on startup without it. Runtime-only: in the released jar it stays nested
+    // inside Baritone's own jar.
+    runtimeOnly("dev.babbaj:nether-pathfinder:1.4.1")
 
     val mixinsquared = "com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.7-beta.1"
     implementation(mixinsquared)
