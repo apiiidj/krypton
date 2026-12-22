@@ -1,6 +1,6 @@
 import java.io.File
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import java.security.MessageDigest
 
 plugins {
@@ -48,7 +48,9 @@ dependencies {
     modInclude("meteordevelopment:meteor-client:1.21.11-SNAPSHOT")
     modCompileOnly("meteordevelopment:orbit:0.2.4")
 
-    include(implementation("com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.7-beta.1"))
+    val mixinsquared = "com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.7-beta.1"
+    implementation(mixinsquared)
+    include(mixinsquared)
 }
 
 java {
@@ -154,7 +156,7 @@ val fetchNestedJars = tasks.register("fetchNestedJars") {
             if (file.exists() && sha256(file) == jar.sha256) continue
 
             logger.lifecycle("Downloading ${jar.fileName}")
-            val connection = URL(jar.url).openConnection() as HttpURLConnection
+            val connection = URI.create(jar.url).toURL().openConnection() as HttpURLConnection
             connection.instanceFollowRedirects = true
             connection.setRequestProperty("User-Agent", "Krypton build")
             connection.inputStream.use { input ->
