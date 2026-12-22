@@ -74,7 +74,7 @@ val nestedJars = listOf(
     NestedJar(
         "MeteorAdditions-1.2.0.jar",
         "https://github.com/JFronny/MeteorAdditions/releases/download/latest-1.21.11/MeteorAdditions-1.2.0.jar",
-        "7c9c02bd31d5bc2a52c2168ac8b4590f2be53ff6281af2a14d82bbff51869754"
+        "7c9c02bd31d5bc2a52c2168ac8b4590f2be53ff6281af2a14d82bbff51869754", devMod = false
     ),
     NestedJar(
         "nerv-printer-1.21.11.jar",
