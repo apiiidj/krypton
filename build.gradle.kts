@@ -69,12 +69,12 @@ val nestedJars = listOf(
     NestedJar(
         "meteorist-1.21.11-2.jar",
         "https://github.com/Zgoly/Meteorist/releases/download/v1.21.11-2/meteorist-1.21.11-2.jar",
-        "f83fbd14d545f69d2ebe4be3055d9ddbff03466ff1998cf76f273db51e2ad7a4"
+        "f83fbd14d545f69d2ebe4be3055d9ddbff03466ff1998cf76f273db51e2ad7a4", devMod = false
     ),
     NestedJar(
         "MeteorAdditions-1.2.0.jar",
         "https://github.com/JFronny/MeteorAdditions/releases/download/latest-1.21.11/MeteorAdditions-1.2.0.jar",
-        "7c9c02bd31d5bc2a52c2168ac8b4590f2be53ff6281af2a14d82bbff51869754"
+        "7c9c02bd31d5bc2a52c2168ac8b4590f2be53ff6281af2a14d82bbff51869754", devMod = false
     ),
     NestedJar(
         "nerv-printer-1.21.11.jar",
@@ -89,7 +89,7 @@ val nestedJars = listOf(
     NestedJar(
         "villager-roller-1.4.18+mc1.21.11-rev.82b8feb.jar",
         "https://github.com/maxsupermanhd/meteor-villager-roller/releases/download/1.4.18/villager-roller-1.4.18%2Bmc1.21.11-rev.82b8feb.jar",
-        "32764c8e3e4abd55ed2432edc6bb28e79ec665014f9c27f9f0b24a06fb5ef088"
+        "32764c8e3e4abd55ed2432edc6bb28e79ec665014f9c27f9f0b24a06fb5ef088", devMod = false
     )
 )
 
