@@ -150,7 +150,9 @@ public final class OpSecCompat {
             Object value = Class.forName("aurick.opsec.mod.lang.OpsecLang")
                 .getMethod("tr", String.class, Object[].class)
                 .invoke(null, key, new Object[0]);
-            return value != null ? value.toString() : key;
+            // OpSec's strings carry legacy § formatting for its vanilla widgets; Krypton's
+            // font renderer would print the codes literally, so strip them here.
+            return value != null ? value.toString().replaceAll("§.", "") : key;
         } catch (ReflectiveOperationException e) {
             return key;
         }
