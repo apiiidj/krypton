@@ -169,6 +169,8 @@ public final class ScreenshotTest {
     private static void click(MinecraftClient client, double framebufferX, double framebufferY, int button) {
         if (client.currentScreen == null) return;
 
+        // The GUI reads the polled cursor fields, which GLFW may have reset since moveCursor.
+        moveCursor(client, framebufferX, framebufferY);
         Click click = newClick(framebufferX, framebufferY, button);
         client.currentScreen.mouseClicked(click, false);
         client.currentScreen.mouseReleased(click);
