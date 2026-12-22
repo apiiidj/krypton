@@ -248,7 +248,7 @@ public final class ClickGui extends WidgetScreen {
         }
 
         if (OpSecCompat.isAvailable()) {
-            items.add(new NavItem("opsec", "OpSec", Icons.SHIELD, () -> mc.setScreen(OpSecCompat.createConfigScreen(this))));
+            items.add(new NavItem("opsec", "OpSec", Icons.SHIELD, OpSecScreen::open));
         }
 
         items.add(new NavItem("accent", I18n.translate("krypton.gui.accent." + state.accent().key()), Icons.PALETTE,
@@ -490,6 +490,11 @@ public final class ClickGui extends WidgetScreen {
     /** Framebuffer position of a module row, or null when it is not on screen. */
     public double[] moduleRowCenter(Module module) {
         return ui.centerOf(new CategoryPanel.RowId(module.category.name, module.name));
+    }
+
+    /** Framebuffer position of a bottom-bar item, or null when it is not on screen. */
+    public double[] navItemCenter(String id) {
+        return ui.centerOf("nav:" + id);
     }
 
     /** Framebuffer position of the search field's clear button, or null while it is hidden. */

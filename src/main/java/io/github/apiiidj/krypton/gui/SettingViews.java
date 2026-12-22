@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
@@ -161,6 +162,67 @@ final class SettingViews {
         }
 
         footer(module, left, top + ui.dp(3), inner);
+    }
+
+    // Standalone settings blocks: screens whose settings belong to no module (Baritone).
+
+    private static boolean hasVisible(SettingGroup group, Predicate<Setting<?>> filter) {
+        for (Setting<?> setting : group) {
+            if (setting.isVisible() && filter.test(setting)) return true;
+        }
+        return false;
+    }
+
+    private static boolean showHeader(Settings settings, Predicate<Setting<?>> filter) {
+        int groups = 0;
+        for (SettingGroup group : settings) {
+            if (hasVisible(group, filter)) groups++;
+        }
+        return groups > 1;
+    }
+
+    /** Height of a standalone block of settings groups. */
+    double height(Settings settings, Predicate<Setting<?>> filter) {
+        boolean headers = showHeader(settings, filter);
+        double height = ui.dp(6);
+
+        for (SettingGroup group : settings) {
+            if (!hasVisible(group, filter)) continue;
+
+            if (headers || !group.name.equals("General")) {
+                height += ui.dp(18);
+                if (!group.sectionExpanded) continue;
+            }
+            for (Setting<?> setting : group) {
+                if (setting.isVisible() && filter.test(setting)) height += rowHeight(setting);
+            }
+        }
+
+        return height + ui.dp(6);
+    }
+
+    /** Draws a standalone block of settings groups; {@code filter} decides what the search shows. */
+    void drawGroups(Settings settings, Predicate<Setting<?>> filter, double x, double y, double width) {
+        boolean headers = showHeader(settings, filter);
+        double left = x + ui.dp(8);
+        double inner = width - ui.dp(16);
+        double top = y + ui.dp(3);
+
+        for (SettingGroup group : settings) {
+            if (!hasVisible(group, filter)) continue;
+
+            if (headers || !group.name.equals("General")) {
+                groupHeader(group, left, top, inner);
+                top += ui.dp(18);
+                if (!group.sectionExpanded) continue;
+            }
+            for (Setting<?> setting : group) {
+                if (!setting.isVisible() || !filter.test(setting)) continue;
+
+                row(null, setting, left, top, inner);
+                top += rowHeight(setting);
+            }
+        }
     }
 
     private static boolean hasVisible(SettingGroup group) {
@@ -556,7 +618,10 @@ final class SettingViews {
         String value = I18n.translate("krypton.gui.edit");
         if (setting.get() instanceof Collection<?> collection) value += " (" + collection.size() + ")";
 
-        chipRow(setting, x, y, width, value, false, () -> mc.setScreen(editorFor(module, setting)));
+        chipRow(setting, x, y, width, value, false, () -> {
+            Screen screen = editorFor(module, setting);
+            if (screen != null) mc.setScreen(screen);
+        });
     }
 
     /** Meteor's own picker for the setting, or its full module screen for types without one. */
@@ -582,7 +647,7 @@ final class SettingViews {
         if (setting instanceof FontFaceSetting s) return new FontFaceSettingScreen(theme, s);
         if (setting instanceof BlockDataSetting<?> s) return new BlockDataSettingScreen<>(theme, s);
         if (setting instanceof GenericSetting<?> s) return s.createScreen(theme);
-        return theme.moduleScreen(module);
+        return module != null ? theme.moduleScreen(module) : null;
     }
 
     // Footer

@@ -4,9 +4,12 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "TabMixin",
+    "compat.GlazedBackgroundMixin",
     "compat.OpSecCyclingButtonMixin",
+    "compat.OpSecScreenRedirectMixin",
     "compat.OpSecSettingsMixin",
-    "compat.RejectsKickCommandMixin"
+    "compat.RejectsKickCommandMixin",
+    "compat.TitleCreditsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

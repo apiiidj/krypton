@@ -1,6 +1,9 @@
 package io.github.apiiidj.krypton.test;
 
 import io.github.apiiidj.krypton.gui.ClickGui;
+import meteordevelopment.meteorclient.gui.tabs.Tab;
+import meteordevelopment.meteorclient.gui.tabs.Tabs;
+import meteordevelopment.meteorclient.gui.tabs.builtin.PathManagerTab;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -27,6 +30,7 @@ public final class ScreenshotTest {
 
     private static int tick;
     private static boolean done;
+    private static ClickGui clickGui;
 
     private ScreenshotTest() {
     }
@@ -42,6 +46,7 @@ public final class ScreenshotTest {
         try {
             if (tick == 10) {
                 ClickGui.open();
+                if (client.currentScreen instanceof ClickGui gui) clickGui = gui;
                 at(35, () -> screenshot(client, "01-overview"));
             } else if (tick == 45) {
                 // Search first: Kill Aura sits below the fold of its (long) category panel.
@@ -72,6 +77,22 @@ public final class ScreenshotTest {
                 at(10, () -> type(client, "elytra"));
                 at(40, () -> screenshot(client, "03-search"));
             } else if (tick == 175) {
+                // Back to the plain menu, then tour the reskinned Baritone and OpSec screens.
+                if (client.currentScreen instanceof ClickGui gui) {
+                    double[] clear = gui.searchClearCenter();
+                    if (clear != null) {
+                        moveCursor(client, clear[0], clear[1]);
+                        click(client, clear[0], clear[1], GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                    }
+                }
+                at(5, () -> clickNav(client, baritoneNavId()));
+                at(35, () -> screenshot(client, "04-baritone"));
+                at(40, () -> {
+                    if (clickGui != null) client.setScreen(clickGui);
+                });
+                at(45, () -> clickNav(client, "opsec"));
+                at(75, () -> screenshot(client, "05-opsec"));
+            } else if (tick == 255) {
                 finish(client);
             }
 
@@ -121,6 +142,24 @@ public final class ScreenshotTest {
         if (done) return;
         done = true;
         client.stop();
+    }
+
+    private static void clickNav(MinecraftClient client, String id) {
+        if (id == null || !(client.currentScreen instanceof ClickGui gui)) return;
+
+        double[] center = gui.navItemCenter(id);
+        if (center == null) {
+            LoggerFactory.getLogger("Krypton").warn("Nav item {} is not on screen, skipping", id);
+            return;
+        }
+        click(client, center[0], center[1], GLFW.GLFW_MOUSE_BUTTON_LEFT);
+    }
+
+    private static String baritoneNavId() {
+        for (Tab tab : Tabs.get()) {
+            if (tab instanceof PathManagerTab) return "tab:" + tab.name;
+        }
+        return null;
     }
 
     private static Module findKillAura() {

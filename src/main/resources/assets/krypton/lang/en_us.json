@@ -19,5 +19,9 @@
   "krypton.gui.more": "All options in Meteor's screen",
   "krypton.gui.edit": "Edit",
   "krypton.gui.rainbow": "Rainbow",
-  "krypton.opsec.locked": "Always on in Krypton."
+  "krypton.opsec.locked": "Always on in Krypton.",
+  "krypton.opsec.unavailable": "OpSec is not available.",
+  "krypton.opsec.whitelist_note": "Krypton keeps vanilla spoofing on, so every custom payload channel stays blocked and this list has no effect.",
+  "krypton.baritone.search": "Search a setting",
+  "krypton.baritone.unavailable": "Baritone is not available."
 }
