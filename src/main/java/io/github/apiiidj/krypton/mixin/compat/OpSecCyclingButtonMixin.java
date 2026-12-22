@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class OpSecCyclingButtonMixin {
     @Inject(method = "build", at = @At("RETURN"))
     @SuppressWarnings({ "rawtypes", "unchecked" })
-    private void krypton$lockForcedOptions(int x, int y, int width, int height, Text name,
+    private void krypton$lockForcedOptions(Text name,
                                            CyclingButtonWidget.UpdateCallback callback,
                                            CallbackInfoReturnable<CyclingButtonWidget> cir) {
         if (!OpSecCompat.isAvailable()) return;
