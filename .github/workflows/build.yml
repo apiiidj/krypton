@@ -32,12 +32,14 @@ jobs:
           xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew build runScreenTest --stacktrace > build.log 2>&1
           code=$?
           tail -n 120 build.log
-          python3 .github/scripts/ci_report.py build.log run-screen-test/logs/latest.log $(find run-screen-test screenshots -name '*.png' -o -name '*.tga' 2>/dev/null) 2>/dev/null
+          python3 .github/scripts/ci_report.py build.log run-screen-test/logs/latest.log $(find run-screen-test screenshots \( -name '0[123]-*' -o -name '*.tga' \) 2>/dev/null) 2>/dev/null
           exit $code
 
       - name: Show bundled jars
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python3 - <<'EOF'
+          python3 - > jars.txt <<'EOF'
           import glob, json, zipfile
           jar = sorted(glob.glob("build/libs/krypton-*.jar"))[-1]
           print("mod jar:", jar)
@@ -51,6 +53,8 @@ jobs:
                   if name.startswith("META-INF/jars/"):
                       print("  ", name)
           EOF
+          cat jars.txt
+          python3 .github/scripts/ci_report.py jars.txt
 
       - uses: actions/upload-artifact@v4
         if: always()
