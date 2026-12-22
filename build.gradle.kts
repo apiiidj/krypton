@@ -59,7 +59,7 @@ val nestedJars = listOf(
     NestedJar(
         "glazed-1.21.11-n-17.2.jar",
         "https://github.com/realnnpg/glazed/releases/download/v17.2/glazed-1.21.11-n-17.2.jar",
-        "a6a80bc654edf6bfe8c6f9eaab8ccc4d2928d45aa68a5f048f3a4bcdb2ef753b"
+        "a6a80bc654edf6bfe8c6f9eaab8ccc4d2928d45aa68a5f048f3a4bcdb2ef753b", devMod = false
     ),
     NestedJar(
         "meteor-rejects-addon-0.3.jar",
