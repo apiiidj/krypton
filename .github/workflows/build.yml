@@ -1,0 +1,54 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install display libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri libxcursor1 libxrandr2 libxi6 libxinerama1 libxext6 libx11-6 libxkbcommon-x11-0
+
+      - name: Build mod and take GUI screenshots
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew build runScreenTest --stacktrace
+
+      - name: Show bundled jars
+        run: |
+          python3 - <<'EOF'
+          import glob, json, zipfile
+          jar = sorted(glob.glob("build/libs/krypton-*.jar"))[-1]
+          print("mod jar:", jar)
+          with zipfile.ZipFile(jar) as z:
+              meta = json.loads(z.read("fabric.mod.json"))
+              print("declared nested jars:")
+              for entry in meta.get("jars", []):
+                  print("  ", entry["file"])
+              print("files in META-INF/jars:")
+              for name in z.namelist():
+                  if name.startswith("META-INF/jars/"):
+                      print("  ", name)
+          EOF
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: krypton-build
+          path: |
+            build/libs/*.jar
+            run-screen-test/screenshots/**
+          if-no-files-found: warn

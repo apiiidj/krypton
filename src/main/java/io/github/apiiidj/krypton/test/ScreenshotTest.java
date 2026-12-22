@@ -1,0 +1,200 @@
+package io.github.apiiidj.krypton.test;
+
+import io.github.apiiidj.krypton.gui.ClickGui;
+import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.systems.modules.Modules;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.client.util.Window;
+import org.lwjgl.glfw.GLFW;
+import org.slf4j.LoggerFactory;
+
+import java.io.File;
+import java.lang.reflect.Constructor;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Scripted GUI tour used by CI (-Dkrypton.screenshots=true): opens the menu, expands a module,
+ * types a search and saves a screenshot of each state, then stops the game.
+ */
+public final class ScreenshotTest {
+    private static final int MAX_TICK = 20 * 90;
+    private static final List<Runnable> QUEUE = new ArrayList<>();
+
+    private static int tick;
+    private static boolean done;
+
+    private ScreenshotTest() {
+    }
+
+    public static void install() {
+        ClientTickEvents.END_CLIENT_TICK.register(ScreenshotTest::onTick);
+    }
+
+    private static void onTick(MinecraftClient client) {
+        if (done) return;
+        tick++;
+
+        try {
+            if (tick == 10) {
+                ClickGui.open();
+                at(35, () -> screenshot(client, "01-overview"));
+            } else if (tick == 45) {
+                Module killAura = findKillAura();
+                if (killAura == null) {
+                    LoggerFactory.getLogger("Krypton").warn("Kill Aura module not found, skipping expansion shot");
+                } else if (client.currentScreen instanceof ClickGui gui) {
+                    double[] center = gui.moduleRowCenter(killAura);
+                    if (center == null) {
+                        LoggerFactory.getLogger("Krypton").warn("Kill Aura row is not on screen, skipping expansion shot");
+                    } else {
+                        moveCursor(client, center[0], center[1]);
+                        at(3, () -> click(client, center[0], center[1], GLFW.GLFW_MOUSE_BUTTON_LEFT));
+                        at(45, () -> screenshot(client, "02-expanded"));
+                    }
+                }
+            } else if (tick == 95) {
+                type(client, "kill");
+                at(25, () -> screenshot(client, "03-search"));
+            } else if (tick == 130) {
+                finish(client);
+            }
+
+            if (!QUEUE.isEmpty()) {
+                List<Runnable> steps = new ArrayList<>(QUEUE);
+                QUEUE.clear();
+                for (Runnable step : steps) step.run();
+            }
+        } catch (Throwable t) {
+            LoggerFactory.getLogger("Krypton").error("Screenshot test failed, stopping", t);
+            finish(client);
+        }
+
+        if (tick > MAX_TICK) finish(client);
+    }
+
+    /** Runs a step after the given number of ticks (counted from the next call). */
+    private static int scheduledAt = -1;
+
+    private static void at(int delayTicks, Runnable step) {
+        QUEUE.add(new Delayed(tick + delayTicks, step));
+    }
+
+    private static final class Delayed implements Runnable {
+        private final int atTick;
+        private final Runnable step;
+
+        private Delayed(int atTick, Runnable step) {
+            this.atTick = atTick;
+            this.step = step;
+        }
+
+        @Override
+        public void run() {
+            if (tick >= atTick) step.run();
+            else QUEUE.add(this);
+        }
+    }
+
+    private static void finish(MinecraftClient client) {
+        if (done) return;
+        done = true;
+        client.stop();
+    }
+
+    private static Module findKillAura() {
+        Module module = Modules.get().get("kill-aura");
+        if (module != null) return module;
+
+        for (Module candidate : Modules.get().getAll()) {
+            if (candidate.title.toLowerCase().contains("kill")) return candidate;
+        }
+        return null;
+    }
+
+    private static void screenshot(MinecraftClient client, String name) {
+        File dir = new File("screenshots");
+        dir.mkdirs();
+        ScreenshotRecorder.saveScreenshot(dir, name, client.getFramebuffer(), 1, message -> {
+        });
+        LoggerFactory.getLogger("Krypton").info("Saved screenshot {}", name);
+    }
+
+    /** Moves the real cursor; the GUI reads the cursor position, not the click coordinates. */
+    private static void moveCursor(MinecraftClient client, double framebufferX, double framebufferY) {
+        Window window = client.getWindow();
+        double windowX = framebufferX * window.getWidth() / (double) window.getFramebufferWidth();
+        double windowY = framebufferY * window.getHeight() / (double) window.getFramebufferHeight();
+        GLFW.glfwSetCursorPos(window.getHandle(), windowX, windowY);
+        if (client.currentScreen != null) client.currentScreen.mouseMoved(windowX, windowY);
+    }
+
+    private static void click(MinecraftClient client, double framebufferX, double framebufferY, int button) {
+        if (client.currentScreen == null) return;
+
+        Click click = newClick(framebufferX, framebufferY, button);
+        client.currentScreen.mouseClicked(click, false);
+        client.currentScreen.mouseReleased(click);
+    }
+
+    private static void type(MinecraftClient client, String text) {
+        if (client.currentScreen == null) return;
+
+        for (char c : text.toCharArray()) {
+            client.currentScreen.charTyped(newCharInput(c, 0));
+        }
+    }
+
+    // Click and CharInput are records whose canonical constructors are not part of the mappings.
+
+    private static Click newClick(double x, double y, int button) {
+        try {
+            var components = Click.class.getRecordComponents();
+            Class<?>[] types = new Class<?>[components.length];
+            Object[] args = new Object[components.length];
+
+            for (int i = 0; i < components.length; i++) {
+                types[i] = components[i].getType();
+                args[i] = switch (types[i].getName()) {
+                    case "double" -> i == 0 ? x : y;
+                    case "float" -> i == 0 ? (float) x : (float) y;
+                    case "int" -> button;
+                    case "long" -> 0L;
+                    default -> null;
+                };
+            }
+
+            Constructor<Click> ctor = Click.class.getDeclaredConstructor(types);
+            ctor.setAccessible(true);
+            return ctor.newInstance(args);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not build a Click", e);
+        }
+    }
+
+    private static CharInput newCharInput(int codepoint, int modifiers) {
+        try {
+            var components = CharInput.class.getRecordComponents();
+            Class<?>[] types = new Class<?>[components.length];
+            Object[] args = new Object[components.length];
+
+            for (int i = 0; i < components.length; i++) {
+                types[i] = components[i].getType();
+                args[i] = switch (types[i].getName()) {
+                    case "int" -> i == 0 ? codepoint : modifiers;
+                    default -> null;
+                };
+            }
+
+            Constructor<CharInput> ctor = CharInput.class.getDeclaredConstructor(types);
+            ctor.setAccessible(true);
+            return ctor.newInstance(args);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not build a CharInput", e);
+        }
+    }
+}

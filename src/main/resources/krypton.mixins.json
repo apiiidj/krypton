@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "io.github.apiiidj.krypton.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "TabMixin",
+    "compat.OpSecCyclingButtonMixin",
+    "compat.OpSecSettingsMixin",
+    "compat.RejectsKickCommandMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

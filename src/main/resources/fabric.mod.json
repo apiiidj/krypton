@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "krypton",
+  "version": "${version}",
+  "name": "Krypton",
+  "description": "Meteor Client with Glazed, OpSec and more, behind a Material 3 GUI. OpSec protections are always on.",
+  "authors": [
+    {
+      "name": "apiiidj"
+    }
+  ],
+  "license": "GPL-3.0-only",
+  "icon": "assets/krypton/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "io.github.apiiidj.krypton.KryptonClient"
+    ],
+    "meteor": [
+      "io.github.apiiidj.krypton.KryptonAddon"
+    ],
+    "mixinsquared": [
+      "io.github.apiiidj.krypton.compat.KryptonMixinCanceller"
+    ]
+  },
+  "mixins": [
+    "krypton.mixins.json"
+  ],
+  "depends": {
+    "java": ">=21",
+    "minecraft": "1.21.11",
+    "fabricloader": ">=0.18.2"
+  },
+  "breaks": {
+    "exploitpreventer": "*"
+  },
+  "jars": [
+    {
+      "file": "META-INF/jars/fabric-api-0.141.7+1.21.11.jar"
+    },
+    {
+      "file": "META-INF/jars/baritone-meteor.jar"
+    },
+    {
+      "file": "META-INF/jars/opsec-1.21.11+v1.1.7.1.jar"
+    },
+    {
+      "file": "META-INF/jars/glazed-1.21.11-n-17.2.jar"
+    },
+    {
+      "file": "META-INF/jars/meteor-rejects-addon-0.3.jar"
+    },
+    {
+      "file": "META-INF/jars/meteorist-1.21.11-2.jar"
+    },
+    {
+      "file": "META-INF/jars/MeteorAdditions-1.2.0.jar"
+    },
+    {
+      "file": "META-INF/jars/nerv-printer-1.21.11.jar"
+    },
+    {
+      "file": "META-INF/jars/asteroide-0.2.4-1.21.11.jar"
+    },
+    {
+      "file": "META-INF/jars/villager-roller-1.4.18+mc1.21.11-rev.82b8feb.jar"
+    }
+  ],
+  "custom": {
+    "meteor-client:color": "47be79"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "key.krypton.open-gui": "Open Krypton",
+  "key.category.krypton.krypton": "Krypton",
+  "krypton.gui.search": "Search modules",
+  "krypton.gui.favorites": "Favorites",
+  "krypton.gui.accent.krypton": "Krypton",
+  "krypton.gui.accent.violet": "Violet",
+  "krypton.gui.accent.blue": "Blue",
+  "krypton.gui.accent.pink": "Pink",
+  "krypton.gui.accent.red": "Red",
+  "krypton.gui.accent.amber": "Amber",
+  "krypton.gui.reset_layout": "Reset",
+  "krypton.gui.reset_hint": "Middle-click to restore the default.",
+  "krypton.gui.bind": "Key: %s",
+  "krypton.gui.bind_hint": "Click, then press a key. Escape removes the bind.",
+  "krypton.gui.none": "none",
+  "krypton.gui.press_key": "Press a key…",
+  "krypton.gui.favorite": "Favorite (listed in its own panel)",
+  "krypton.gui.more": "All options in Meteor's screen",
+  "krypton.gui.edit": "Edit",
+  "krypton.gui.rainbow": "Rainbow",
+  "krypton.opsec.locked": "Always on in Krypton."
+}
