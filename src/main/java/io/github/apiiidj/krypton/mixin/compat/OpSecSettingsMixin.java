@@ -13,6 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *
  * <p>Vanilla spoofing implies that all custom payload channels are blocked; OpSec expresses that as
  * whitelist mode {@code OFF}.
+ *
+ * <p>The tamper warning is dismissed for good: OpSec ships nested inside Krypton's jar, so its
+ * integrity check can only ever hash the wrong file and cry wolf.
  */
 @Pseudo
 @Mixin(targets = "aurick.opsec.mod.config.SpoofSettings", remap = false)
@@ -25,7 +28,8 @@ public abstract class OpSecSettingsMixin {
         "isTranslationProtectionEnabled",
         "isFakeDefaultKeybinds",
         "isMeteorFix",
-        "isDisableTelemetry"
+        "isDisableTelemetry",
+        "isTamperWarningDismissed"
     }, at = @At("HEAD"), cancellable = true)
     private void krypton$alwaysOn(CallbackInfoReturnable<Boolean> cir) {
         cir.setReturnValue(true);
