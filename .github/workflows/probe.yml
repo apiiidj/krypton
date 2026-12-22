@@ -5,62 +5,34 @@ on:
     paths:
       - .github/workflows/probe.yml
 
+permissions:
+  contents: write
+
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
-      - name: Maven metadata
-        run: |
-          set +e
-          {
-            for u in \
-              https://maven.meteordev.org/snapshots/meteordevelopment/meteor-client/maven-metadata.xml \
-              https://maven.meteordev.org/snapshots/meteordevelopment/meteor-client/1.21.11-SNAPSHOT/maven-metadata.xml \
-              https://maven.meteordev.org/snapshots/meteordevelopment/baritone/maven-metadata.xml \
-              https://maven.meteordev.org/snapshots/meteordevelopment/baritone/1.21.11-SNAPSHOT/maven-metadata.xml \
-              https://maven.meteordev.org/snapshots/meteordevelopment/orbit/maven-metadata.xml ; do
-              echo "=== $u"; curl -sS -L "$u" | grep -E "<(version|value|timestamp|buildNumber|latest|release|extension|classifier)>" | tail -30
-            done
-            echo "=== loom"; curl -sS https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -oE "<version>1\.1[4-9][^<]*</version>" | tail -12
-            echo "=== yarn"; curl -sS https://maven.fabricmc.net/net/fabricmc/yarn/maven-metadata.xml | grep -oE "<version>1\.21\.11\+[^<]*</version>" | tail -4
-            echo "=== fabric-api"; curl -sS https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oE "<version>[^<]*\+1\.21\.11</version>" | tail -4
-          } > probe1.txt 2>&1
-          python3 .github/scripts/annotate.py notice maven probe1.txt
-
-      - name: Release jar metadata
+      - name: Jar metadata
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set +e
           mkdir -p jars && cd jars
           dl() { curl -sS -L -o "$1" "$2" && echo "$1 $(sha256sum "$1" | cut -d' ' -f1) $(stat -c %s "$1")"; }
           {
-            dl opsec.jar "https://github.com/aurickk/OpSec/releases/download/V1.1.7.1/opsec-1.21.11%2Bv1.1.7.1.jar"
-            dl rejects.jar https://github.com/AntiCope/meteor-rejects/releases/download/latest-1.21.11/meteor-rejects-addon-0.3.jar
-            dl meteorist.jar https://github.com/Zgoly/Meteorist/releases/download/v1.21.11-2/meteorist-1.21.11-2.jar
             dl roller.jar "https://github.com/maxsupermanhd/meteor-villager-roller/releases/download/1.4.18/villager-roller-1.4.18%2Bmc1.21.11-rev.82b8feb.jar"
-            dl meteorplus.jar "https://github.com/MeteorClientPlus/MeteorPlus/releases/download/1.21.11_1.0.9.5/meteor-plus-1.21.11_1.0.9.5.jar"
-            dl nerv.jar https://github.com/Julflips/nerv-printer-addon/releases/download/1.21.11/nerv-printer-1.21.11.jar
-            dl glazed.jar https://github.com/realnnpg/Glazed/releases/download/v17.2/glazed-1.21.11-n-17.2.jar
-            for f in *.jar; do
+            dl fapi.jar https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7%2B1.21.11/fabric-api-0.141.7%2B1.21.11.jar
+            dl meteor.jar https://maven.meteordev.org/snapshots/meteordevelopment/meteor-client/1.21.11-SNAPSHOT/meteor-client-1.21.11-20260810.140237-86.jar
+            dl baritone.jar https://maven.meteordev.org/snapshots/meteordevelopment/baritone/1.21.11-SNAPSHOT/baritone-1.21.11-20260103.131549-1.jar
+            for f in roller.jar meteor.jar baritone.jar fapi.jar; do
               echo "=================== $f"
-              unzip -p "$f" fabric.mod.json | python3 -c 'import json,sys; j=json.load(sys.stdin, strict=False); print(json.dumps({k:j.get(k) for k in ["id","version","license","environment","depends","breaks","conflicts","jars","entrypoints","mixins","accessWidener"]}))'
-              unzip -l "$f" | grep -E "META-INF/jars/" | awk '{print $1, $4}'
+              unzip -p "$f" fabric.mod.json | python3 -c 'import json,sys; j=json.load(sys.stdin, strict=False); print(json.dumps({k:j.get(k) for k in ["id","version","license","depends","breaks","conflicts","provides","entrypoints"]}))'
+              unzip -l "$f" | grep -E "META-INF/jars/" | awk '{print $4}' | head -60
             done
-            echo "=================== nested ids of glazed"
-            mkdir -p g && cd g && unzip -q -o ../glazed.jar 'META-INF/jars/*' && for n in META-INF/jars/*.jar; do
-              echo "--- $n"; unzip -p "$n" fabric.mod.json | python3 -c 'import json,sys; j=json.load(sys.stdin, strict=False); print(j.get("id"), j.get("version"), json.dumps(j.get("depends")), json.dumps(j.get("jars")))'
-            done
-          } > "$GITHUB_WORKSPACE/probe2.txt" 2>&1
+            echo "=== fapi modules containing gametest"
+            unzip -l fapi.jar | grep -i gametest
+          } > "$GITHUB_WORKSPACE/jars.txt" 2>&1
           cd "$GITHUB_WORKSPACE"
-          python3 .github/scripts/annotate.py notice jars probe2.txt
-
-      - name: Tooling and annotation size
-        run: |
-          set +e
-          { which convert magick Xvfb xvfb-run; convert -version | head -1; nproc; free -g; df -h . | tail -1; } > probe3.txt 2>&1
-          python3 .github/scripts/annotate.py notice tooling probe3.txt
-          head -c 45000 /dev/urandom > blob.bin
-          sha256sum blob.bin > blob.sha
-          python3 .github/scripts/annotate.py warning blobsha blob.sha
-          python3 .github/scripts/annotate.py warning blob blob.bin --base64
+          python3 .github/scripts/ci_report.py jars.txt
