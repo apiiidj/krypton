@@ -11,12 +11,13 @@ addons bundled in, behind a custom Material 3 click GUI.
   middle-click to bind a key.
 - The search field at the top filters modules by name, alias and (for longer queries) description.
   Typing just works while the menu is open; Backspace edits, Esc clears.
-- The bottom bar jumps to Meteor's other screens (Config, GUI, HUD, Friends, Macros, Profiles),
+- The bottom bar jumps to the other screens (Config, GUI, HUD, Friends, Macros, Profiles),
   cycles the accent colour, or resets the layout. Ctrl+wheel zooms the whole menu.
-- Baritone and OpSec open **Krypton-styled screens** (same settings, our interface, searchable
-  and scrollable); only OpSec's Accounts tab jumps to its original screen. On the title screen,
-  Glazed's giant wordmark background gives way to the vanilla panorama and only the Krypton
-  credit line remains.
+- Every tab — Baritone, Config, GUI, HUD, Friends, Macros, Profiles and OpSec — opens a
+  **Krypton-styled screen** (same settings and actions, our interface, searchable and
+  scrollable). Only OpSec's Accounts tab and the HUD drag-editor canvas jump to their
+  original screens. On the title screen, Glazed's giant wordmark background gives way to
+  the vanilla panorama and only the Krypton credit line remains.
 - Positions, accent and zoom are remembered in `config/krypton/gui.json`.
 
 ## What's inside
