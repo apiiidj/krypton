@@ -58,12 +58,12 @@ val nestedJars = listOf(
     NestedJar(
         "baritone-meteor.jar",
         "https://maven.meteordev.org/snapshots/meteordevelopment/baritone/1.21.11-SNAPSHOT/baritone-1.21.11-20260103.131549-1.jar",
-        "3e8c7ab86b7c0148f8711ca2e7cb608712dbc2a97253de0f131ec3db41a2bd3c"
+        "3e8c7ab86b7c0148f8711ca2e7cb608712dbc2a97253de0f131ec3db41a2bd3c", devMod = false
     ),
     NestedJar(
         "opsec-1.21.11+v1.1.7.1.jar",
         "https://github.com/aurickk/OpSec/releases/download/V1.1.7.1/opsec-1.21.11%2Bv1.1.7.1.jar",
-        "999da53ce2c33e3a9690a63add35c13067b9b2a8a575a08e77209954e1d5fcae"
+        "999da53ce2c33e3a9690a63add35c13067b9b2a8a575a08e77209954e1d5fcae", devMod = false
     ),
     NestedJar(
         "glazed-1.21.11-n-17.2.jar",
