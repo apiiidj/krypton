@@ -44,7 +44,7 @@ val nestedJars = listOf(
     NestedJar(
         "fabric-api-0.141.7+1.21.11.jar",
         "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7%2B1.21.11/fabric-api-0.141.7%2B1.21.11.jar",
-        "63bcf20cf433fd6eade427be0303827b0b84c2bc48669a40037276c5e339c6be", devMod = false
+        "63bcf20cf433fd6eade427be0303827b0b84c2bc48669a40037276c5e339c6be"
     ),
     NestedJar(
         "baritone-meteor.jar",
