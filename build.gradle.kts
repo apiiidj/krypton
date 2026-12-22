@@ -31,6 +31,10 @@ repositories {
         name = "babbaj"
         url = uri("https://babbaj.github.io/maven/")
     }
+    maven {
+        name = "jitpack"
+        url = uri("https://jitpack.io")
+    }
     mavenCentral()
 }
 
@@ -137,6 +141,8 @@ dependencies {
     // Asteroide connects its chat relay at init and links Java-WebSocket eagerly; in the
     // released jar the library stays nested inside Asteroide's own jar.
     runtimeOnly("org.java-websocket:Java-WebSocket:1.5.4")
+    // Glazed links its Spotify integration at addon init; same story in the released jar.
+    runtimeOnly("com.github.LabyStudio:java-spotify-api:1.4.7")
 
     val mixinsquared = "com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.7-beta.1"
     implementation(mixinsquared)
