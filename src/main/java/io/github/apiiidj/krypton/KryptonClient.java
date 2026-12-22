@@ -1,5 +1,6 @@
 package io.github.apiiidj.krypton;
 
+import io.github.apiiidj.krypton.test.ScreenshotTest;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
