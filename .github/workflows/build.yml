@@ -32,7 +32,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew build runScreenTest --stacktrace > build.log 2>&1
           code=$?
           tail -n 120 build.log
-          python3 .github/scripts/ci_report.py build.log run-screen-test/logs/latest.log run-screen-test/screenshots/*.png run-screen-test/screenshots/*.tga 2>/dev/null
+          python3 .github/scripts/ci_report.py build.log run-screen-test/logs/latest.log $(find run-screen-test screenshots -name '*.png' -o -name '*.tga' 2>/dev/null) 2>/dev/null
           exit $code
 
       - name: Show bundled jars

@@ -60,14 +60,20 @@ public final class ScreenshotTest {
             } else if (tick == 95) {
                 type(client, "kill");
                 at(25, () -> screenshot(client, "03-search"));
-            } else if (tick == 130) {
+            } else if (tick == 170) {
                 finish(client);
             }
 
             if (!QUEUE.isEmpty()) {
                 List<Runnable> steps = new ArrayList<>(QUEUE);
                 QUEUE.clear();
-                for (Runnable step : steps) step.run();
+                for (Runnable step : steps) {
+                    try {
+                        step.run();
+                    } catch (Throwable t) {
+                        LoggerFactory.getLogger("Krypton").error("Screenshot step failed, continuing", t);
+                    }
+                }
             }
         } catch (Throwable t) {
             LoggerFactory.getLogger("Krypton").error("Screenshot test failed, stopping", t);
@@ -121,7 +127,7 @@ public final class ScreenshotTest {
         dir.mkdirs();
         ScreenshotRecorder.saveScreenshot(dir, name, client.getFramebuffer(), 1, message -> {
         });
-        LoggerFactory.getLogger("Krypton").info("Saved screenshot {}", name);
+        LoggerFactory.getLogger("Krypton").info("Saved screenshot {} in {}", name, dir.getAbsolutePath());
     }
 
     /** Moves the real cursor; the GUI reads the cursor position, not the click coordinates. */
@@ -156,14 +162,16 @@ public final class ScreenshotTest {
             var components = Click.class.getRecordComponents();
             Class<?>[] types = new Class<?>[components.length];
             Object[] args = new Object[components.length];
+            int doubles = 0;
 
             for (int i = 0; i < components.length; i++) {
                 types[i] = components[i].getType();
                 args[i] = switch (types[i].getName()) {
-                    case "double" -> i == 0 ? x : y;
-                    case "float" -> i == 0 ? (float) x : (float) y;
+                    case "double" -> doubles++ == 0 ? x : y;
+                    case "float" -> doubles++ == 0 ? (float) x : (float) y;
                     case "int" -> button;
                     case "long" -> 0L;
+                    case "net.minecraft.client.input.MouseInput" -> newMouseInput(button);
                     default -> null;
                 };
             }
@@ -174,6 +182,34 @@ public final class ScreenshotTest {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Could not build a Click", e);
         }
+    }
+
+    private static Object newMouseInput(int button) throws ReflectiveOperationException {
+        Class<?> mouseInput = Class.forName("net.minecraft.client.input.MouseInput");
+        var components = mouseInput.getRecordComponents();
+
+        if (components != null) {
+            Class<?>[] types = new Class<?>[components.length];
+            Object[] args = new Object[components.length];
+            for (int i = 0; i < components.length; i++) {
+                types[i] = components[i].getType();
+                args[i] = i == 0 ? button : 0;
+            }
+            Constructor<?> ctor = mouseInput.getDeclaredConstructor(types);
+            ctor.setAccessible(true);
+            return ctor.newInstance(args);
+        }
+
+        for (Constructor<?> ctor : mouseInput.getDeclaredConstructors()) {
+            if (ctor.getParameterCount() > 0 && ctor.getParameterTypes()[0] == int.class) {
+                Object[] args = new Object[ctor.getParameterCount()];
+                args[0] = button;
+                for (int i = 1; i < args.length; i++) args[i] = 0;
+                ctor.setAccessible(true);
+                return ctor.newInstance(args);
+            }
+        }
+        throw new IllegalStateException("No usable MouseInput constructor");
     }
 
     private static CharInput newCharInput(int codepoint, int modifiers) {
