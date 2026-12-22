@@ -93,6 +93,27 @@ public final class ScreenshotTest {
                 at(45, () -> clickNav(client, "opsec"));
                 at(75, () -> screenshot(client, "05-opsec"));
             } else if (tick == 255) {
+                if (clickGui != null) client.setScreen(clickGui);
+            } else if (tick == 270) {
+                clickNav(client, tabNavId("Friends"));
+                at(35, () -> screenshot(client, "06-friends"));
+            } else if (tick == 315) {
+                if (clickGui != null) client.setScreen(clickGui);
+                at(10, () -> clickNav(client, tabNavId("Config")));
+                at(45, () -> screenshot(client, "07-config"));
+            } else if (tick == 370) {
+                if (clickGui != null) client.setScreen(clickGui);
+                at(10, () -> clickNav(client, tabNavId("HUD")));
+                at(45, () -> screenshot(client, "08-hud"));
+            } else if (tick == 425) {
+                if (clickGui != null) client.setScreen(clickGui);
+                at(10, () -> clickNav(client, tabNavId("Macros")));
+                at(45, () -> screenshot(client, "09-macros"));
+            } else if (tick == 480) {
+                if (clickGui != null) client.setScreen(clickGui);
+                at(10, () -> clickNav(client, tabNavId("Profiles")));
+                at(45, () -> screenshot(client, "10-profiles"));
+            } else if (tick == 535) {
                 finish(client);
             }
 
@@ -158,6 +179,13 @@ public final class ScreenshotTest {
     private static String baritoneNavId() {
         for (Tab tab : Tabs.get()) {
             if (tab instanceof PathManagerTab) return "tab:" + tab.name;
+        }
+        return null;
+    }
+
+    private static String tabNavId(String name) {
+        for (Tab tab : Tabs.get()) {
+            if (tab.name.equals(name)) return "tab:" + tab.name;
         }
         return null;
     }
