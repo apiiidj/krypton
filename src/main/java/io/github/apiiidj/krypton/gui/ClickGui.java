@@ -492,6 +492,11 @@ public final class ClickGui extends WidgetScreen {
         return ui.centerOf(new CategoryPanel.RowId(module.category.name, module.name));
     }
 
+    /** Framebuffer position of the search field's clear button, or null while it is hidden. */
+    public double[] searchClearCenter() {
+        return ui.centerOf("search.clear");
+    }
+
     public String searchQuery() {
         return search;
     }

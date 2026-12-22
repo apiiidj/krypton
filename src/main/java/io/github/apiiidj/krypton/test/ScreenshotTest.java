@@ -44,23 +44,34 @@ public final class ScreenshotTest {
                 ClickGui.open();
                 at(35, () -> screenshot(client, "01-overview"));
             } else if (tick == 45) {
-                Module killAura = findKillAura();
-                if (killAura == null) {
-                    LoggerFactory.getLogger("Krypton").warn("Kill Aura module not found, skipping expansion shot");
-                } else if (client.currentScreen instanceof ClickGui gui) {
-                    double[] center = gui.moduleRowCenter(killAura);
-                    if (center == null) {
-                        LoggerFactory.getLogger("Krypton").warn("Kill Aura row is not on screen, skipping expansion shot");
-                    } else {
-                        moveCursor(client, center[0], center[1]);
-                        at(3, () -> click(client, center[0], center[1], GLFW.GLFW_MOUSE_BUTTON_LEFT));
-                        at(45, () -> screenshot(client, "02-expanded"));
+                // Search first: Kill Aura sits below the fold of its (long) category panel.
+                type(client, "kill");
+                at(20, () -> {
+                    Module killAura = findKillAura();
+                    if (killAura == null) {
+                        LoggerFactory.getLogger("Krypton").warn("Kill Aura module not found, skipping expansion shot");
+                    } else if (client.currentScreen instanceof ClickGui gui) {
+                        double[] center = gui.moduleRowCenter(killAura);
+                        if (center == null) {
+                            LoggerFactory.getLogger("Krypton").warn("Kill Aura row is not on screen, skipping expansion shot");
+                        } else {
+                            moveCursor(client, center[0], center[1]);
+                            at(3, () -> click(client, center[0], center[1], GLFW.GLFW_MOUSE_BUTTON_RIGHT));
+                        }
+                    }
+                });
+                at(55, () -> screenshot(client, "02-expanded"));
+            } else if (tick == 115) {
+                if (client.currentScreen instanceof ClickGui gui) {
+                    double[] clear = gui.searchClearCenter();
+                    if (clear != null) {
+                        moveCursor(client, clear[0], clear[1]);
+                        click(client, clear[0], clear[1], GLFW.GLFW_MOUSE_BUTTON_LEFT);
                     }
                 }
-            } else if (tick == 95) {
-                type(client, "kill");
-                at(25, () -> screenshot(client, "03-search"));
-            } else if (tick == 170) {
+                at(10, () -> type(client, "elytra"));
+                at(40, () -> screenshot(client, "03-search"));
+            } else if (tick == 175) {
                 finish(client);
             }
 
