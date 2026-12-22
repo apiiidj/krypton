@@ -9,7 +9,7 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Maven metadata
         run: |
@@ -51,8 +51,8 @@ jobs:
             mkdir -p g && cd g && unzip -q -o ../glazed.jar 'META-INF/jars/*' && for n in META-INF/jars/*.jar; do
               echo "--- $n"; unzip -p "$n" fabric.mod.json | python3 -c 'import json,sys; j=json.load(sys.stdin, strict=False); print(j.get("id"), j.get("version"), json.dumps(j.get("depends")), json.dumps(j.get("jars")))'
             done
-          } > ../probe2.txt 2>&1
-          cd ..
+          } > "$GITHUB_WORKSPACE/probe2.txt" 2>&1
+          cd "$GITHUB_WORKSPACE"
           python3 .github/scripts/annotate.py notice jars probe2.txt
 
       - name: Tooling and annotation size
