@@ -150,30 +150,38 @@ loom {
     }
 }
 
+fun downloadNestedJars(dir: File) {
+    dir.mkdirs()
+    for (jar in nestedJars) {
+        val file = File(dir, jar.fileName)
+        if (file.exists() && sha256(file) == jar.sha256) continue
+
+        println("Downloading ${jar.fileName}")
+        val connection = URI.create(jar.url).toURL().openConnection() as HttpURLConnection
+        connection.instanceFollowRedirects = true
+        connection.setRequestProperty("User-Agent", "Krypton build")
+        connection.inputStream.use { input ->
+            file.outputStream().use { output -> input.copyTo(output) }
+        }
+
+        val actual = sha256(file)
+        check(actual == jar.sha256) {
+            "SHA-256 mismatch for ${jar.fileName}: expected ${jar.sha256}, got $actual (from ${jar.url})"
+        }
+    }
+}
+
+// Loom already wants the bundled mod files while configuring the project, so fetch them now;
+// the task below then only re-verifies them.
+downloadNestedJars(nestedDir.get().asFile)
+
 val fetchNestedJars = tasks.register("fetchNestedJars") {
     description = "Downloads the pinned upstream mod jars bundled jar-in-jar."
     val outputDir = nestedDir.get().asFile
     outputs.dir(outputDir)
 
     doLast {
-        outputDir.mkdirs()
-        for (jar in nestedJars) {
-            val file = File(outputDir, jar.fileName)
-            if (file.exists() && sha256(file) == jar.sha256) continue
-
-            logger.lifecycle("Downloading ${jar.fileName}")
-            val connection = URI.create(jar.url).toURL().openConnection() as HttpURLConnection
-            connection.instanceFollowRedirects = true
-            connection.setRequestProperty("User-Agent", "Krypton build")
-            connection.inputStream.use { input ->
-                file.outputStream().use { output -> input.copyTo(output) }
-            }
-
-            val actual = sha256(file)
-            check(actual == jar.sha256) {
-                "SHA-256 mismatch for ${jar.fileName}: expected ${jar.sha256}, got $actual (from ${jar.url})"
-            }
-        }
+        downloadNestedJars(outputDir)
     }
 }
 
