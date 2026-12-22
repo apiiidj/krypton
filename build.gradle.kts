@@ -143,6 +143,8 @@ dependencies {
     runtimeOnly("org.java-websocket:Java-WebSocket:1.5.4")
     // Glazed links its Spotify integration at addon init; same story in the released jar.
     runtimeOnly("com.github.LabyStudio:java-spotify-api:1.4.7")
+    // Meteor Rejects bundles the SeedCrackerX API the same way.
+    runtimeOnly("com.github.19MisterX98.SeedcrackerX:seedcrackerx-api:2.10.1") { isTransitive = false }
 
     val mixinsquared = "com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.7-beta.1"
     implementation(mixinsquared)
