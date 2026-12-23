@@ -45,7 +45,7 @@ public abstract class MultiplayerScreenMixin {
 
     // Screen.title is final, so the title text is swapped on its way into the super constructor.
     @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/Screen;<init>(Lnet/minecraft/text/Text;)V"), index = 0)
-    private Text kryptonTitle(Text original) {
+    private static Text kryptonTitle(Text original) {
         return Text.translatable("krypton.menu.servers");
     }
 
