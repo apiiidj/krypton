@@ -19,7 +19,7 @@ import net.minecraft.client.gui.ParentElement;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.TranslatableText;
+import net.minecraft.client.resource.language.I18n;
 import java.util.ArrayDeque;
 import net.minecraft.text.Text;
 import net.minecraft.client.input.CharInput;
@@ -215,13 +215,11 @@ public final class ScreenshotTest {
         while (!queue.isEmpty()) {
             Element element = queue.removeFirst();
             if (element instanceof ButtonWidget button) {
-                Text message = button.getMessage();
-                if (message instanceof TranslatableText translatable) {
-                    for (String key : keys) {
-                        if (key.equals(translatable.getKey())) return button;
-                    }
+                String text = button.getMessage().getString();
+                for (String key : keys) {
+                    if (I18n.translate(key).equals(text)) return button;
                 }
-                if ("Create New World".equals(message.getString())) return button;
+                if ("Create New World".equals(text)) return button;
             }
             if (element instanceof ParentElement parent) {
                 queue.addAll(parent.children());
