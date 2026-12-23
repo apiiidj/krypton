@@ -12,6 +12,15 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import io.github.apiiidj.krypton.mixin.accessor.ButtonWidgetAccessor;
+import io.github.apiiidj.krypton.mixin.accessor.ScreenAccessor;
+import net.minecraft.client.gui.Element;
+import net.minecraft.client.gui.ParentElement;
+import net.minecraft.client.gui.screen.world.CreateWorldScreen;
+import net.minecraft.client.gui.screen.world.SelectWorldScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.TranslatableText;
+import java.util.ArrayDeque;
 import net.minecraft.text.Text;
 import net.minecraft.client.input.CharInput;
 import net.minecraft.client.util.ScreenshotRecorder;
@@ -29,13 +38,14 @@ import java.util.List;
  * types a search and saves a screenshot of each state, then stops the game.
  */
 public final class ScreenshotTest {
-    private static final int MAX_TICK = 20 * 90;
+    private static final int MAX_TICK = 20 * 600;
     private static final List<Runnable> QUEUE = new ArrayList<>();
 
     private static int tick;
     private static boolean done;
     private static boolean hudShot;
     private static boolean guiOpened;
+    private static boolean worldStarted;
     private static ClickGui clickGui;
 
     private ScreenshotTest() {
@@ -50,6 +60,10 @@ public final class ScreenshotTest {
         tick++;
 
         try {
+            if (!worldStarted && client.player == null) {
+                tryStartWorld(client);
+            }
+
             if (!hudShot && client.player != null && client.world != null) {
                 // Dismiss any auto-opened screen (e.g. Minecraft's narrator onboarding)
                 // so the plain HUD is visible, then capture once no screen is open.
@@ -59,10 +73,14 @@ public final class ScreenshotTest {
                 if (client.currentScreen == null) {
                     hudShot = true;
                     screenshot(client, "00-hud");
+                    // Restart the tour clock now that a world is loaded.
+                    tick = 0;
                 }
             }
 
-            if (tick >= 10 && hudShot && !guiOpened) {
+            if (!hudShot) {
+                // Tour schedule starts only after world boot + HUD capture (tick resets there).
+            } else if (tick >= 10 && !guiOpened) {
                 guiOpened = true;
                 ClickGui.open();
                 if (client.currentScreen instanceof ClickGui gui) clickGui = gui;
@@ -161,6 +179,55 @@ public final class ScreenshotTest {
         }
 
         if (tick > MAX_TICK) finish(client);
+    }
+
+    /**
+     * Boots a singleplayer world through the vanilla create-world flow so the
+     * in-world HUD (Active Modules list) actually renders for the proof shot.
+     * Retried every tick until the create-new-world button has been pressed.
+     */
+    private static void tryStartWorld(MinecraftClient client) {
+        try {
+            Screen screen = client.currentScreen;
+            if (screen instanceof TitleScreen title) {
+                client.setScreen(new SelectWorldScreen(title));
+            } else if (screen instanceof SelectWorldScreen) {
+                pressButton(screen, "selectWorld.create");
+            } else if (screen instanceof CreateWorldScreen) {
+                if (pressButton(screen, "createWorld.create", "selectWorld.create")) {
+                    worldStarted = true;
+                }
+            }
+        } catch (Throwable t) {
+            LoggerFactory.getLogger("Krypton").warn("World boot step failed, retrying", t);
+        }
+    }
+
+    private static boolean pressButton(Screen screen, String... keys) {
+        ButtonWidget button = findButton(screen, keys);
+        if (button == null) return false;
+        ((ButtonWidgetAccessor) button).krypton$onPress().onPress(button);
+        return true;
+    }
+
+    private static ButtonWidget findButton(Screen screen, String... keys) {
+        ArrayDeque<Element> queue = new ArrayDeque<>(((ScreenAccessor) screen).krypton$children());
+        while (!queue.isEmpty()) {
+            Element element = queue.removeFirst();
+            if (element instanceof ButtonWidget button) {
+                Text message = button.getMessage();
+                if (message instanceof TranslatableText translatable) {
+                    for (String key : keys) {
+                        if (key.equals(translatable.getKey())) return button;
+                    }
+                }
+                if ("Create New World".equals(message.getString())) return button;
+            }
+            if (element instanceof ParentElement parent) {
+                queue.addAll(parent.children());
+            }
+        }
+        return null;
     }
 
     /** Runs a step after the given number of ticks (counted from the next call). */
