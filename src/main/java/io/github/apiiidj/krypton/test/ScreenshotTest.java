@@ -113,9 +113,11 @@ public final class ScreenshotTest {
                 at(10, () -> clickNav(client, tabNavId("Profiles")));
                 at(45, () -> screenshot(client, "10-profiles"));
             } else if (tick == 575) {
-                client.setScreen(new MultiplayerScreen(null));
-                at(40, () -> screenshot(client, "12-servers"));
-                at(50, () -> finish(client));
+                client.setScreen(null);
+                at(25, () -> screenshot(client, "12-hud"));
+                at(30, () -> client.setScreen(new MultiplayerScreen(null)));
+                at(70, () -> screenshot(client, "13-servers"));
+                at(80, () -> finish(client));
             }
 
             if (!QUEUE.isEmpty()) {

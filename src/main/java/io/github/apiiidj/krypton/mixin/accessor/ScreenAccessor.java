@@ -4,7 +4,6 @@ import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -28,9 +27,4 @@ public interface ScreenAccessor {
     @Accessor("height")
     int krypton$height();
 
-    @Accessor("title")
-    Text krypton$title();
-
-    @Accessor("title")
-    void krypton$setTitle(Text title);
 }
