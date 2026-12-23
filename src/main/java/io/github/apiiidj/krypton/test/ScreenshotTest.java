@@ -190,13 +190,21 @@ public final class ScreenshotTest {
         try {
             Screen screen = client.currentScreen;
             if (screen instanceof TitleScreen title) {
+                LoggerFactory.getLogger("Krypton").info("Screenshot tour: opening world select");
                 client.setScreen(new SelectWorldScreen(title));
             } else if (screen instanceof SelectWorldScreen) {
-                pressButton(screen, "selectWorld.create");
+                if (pressButton(screen, "selectWorld.create")) {
+                    LoggerFactory.getLogger("Krypton").info("Screenshot tour: opening create world");
+                }
             } else if (screen instanceof CreateWorldScreen) {
                 if (pressButton(screen, "createWorld.create", "selectWorld.create")) {
+                    LoggerFactory.getLogger("Krypton").info("Screenshot tour: creating world");
                     worldStarted = true;
                 }
+            } else if (screen != null && screen.getClass().getSimpleName().contains("Onboarding")) {
+                // First-launch narrator/accessibility onboarding replaces the title
+                // screen; skip straight to the title so the flow can proceed.
+                client.setScreen(new TitleScreen(true));
             }
         } catch (Throwable t) {
             LoggerFactory.getLogger("Krypton").warn("World boot step failed, retrying", t);
