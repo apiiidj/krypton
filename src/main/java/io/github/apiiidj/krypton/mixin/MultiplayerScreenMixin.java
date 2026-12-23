@@ -82,11 +82,8 @@ public abstract class MultiplayerScreenMixin {
 
         ScreenAccessor screen = (ScreenAccessor) (Object) this;
 
-        int topButtonY = Integer.MAX_VALUE;
-        for (ButtonWidget button : krypton$buttons.values()) {
-            topButtonY = Math.min(topButtonY, button.getY());
-        }
-        int brandY = topButtonY == Integer.MAX_VALUE ? screen.krypton$height() - 92 : topButtonY - 18;
+        ButtonWidget join = krypton$buttons.get(buttonJoin);
+        int brandY = join != null ? join.getY() - 12 : screen.krypton$height() - 88;
         TitleBranding.drawMultiplayer(context, screen.krypton$width(), brandY);
     }
 

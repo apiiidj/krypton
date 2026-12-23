@@ -40,7 +40,7 @@ public final class TitleBranding {
 
         // Our title again below the vanilla one: Glazed's tabs sit on top of
         // the vanilla title area, so this lower copy stays readable either way.
-        context.drawCenteredTextWithShadow(client.textRenderer, I18n.translate("krypton.menu.servers"), guiWidth / 2, 52, 0xFFFFFFFF);
+        context.drawCenteredTextWithShadow(client.textRenderer, I18n.translate("krypton.menu.servers"), guiWidth / 2, 44, 0xFFFFFFFF);
 
         // Brand strip just above the bottom button rows.
         String word = "KRYPTON";

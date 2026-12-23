@@ -34,6 +34,8 @@ public final class ScreenshotTest {
 
     private static int tick;
     private static boolean done;
+    private static boolean hudShot;
+    private static boolean guiOpened;
     private static ClickGui clickGui;
 
     private ScreenshotTest() {
@@ -48,9 +50,13 @@ public final class ScreenshotTest {
         tick++;
 
         try {
-            if (tick == 10) {
-                // No screen is open yet: capture the plain HUD (Active Modules list).
-                if (client.player != null && client.world != null) screenshot(client, "00-hud");
+            if (!hudShot && client.player != null && client.world != null && client.currentScreen == null) {
+                hudShot = true;
+                screenshot(client, "00-hud");
+            }
+
+            if (tick >= 10 && hudShot && !guiOpened) {
+                guiOpened = true;
                 ClickGui.open();
                 if (client.currentScreen instanceof ClickGui gui) clickGui = gui;
                 at(35, () -> screenshot(client, "01-overview"));
