@@ -4,7 +4,9 @@ import io.github.apiiidj.krypton.gui.KryptonMenuButton;
 import io.github.apiiidj.krypton.gui.TitleBranding;
 import io.github.apiiidj.krypton.mixin.accessor.ButtonWidgetAccessor;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.Element;
+import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
@@ -28,11 +30,7 @@ import java.util.Map;
  * from the vanilla button fields each frame.
  */
 @Mixin(MultiplayerScreen.class)
-public abstract class MultiplayerScreenMixin extends MultiplayerScreen {
-    protected MultiplayerScreenMixin() {
-        super(null);
-    }
-
+public abstract class MultiplayerScreenMixin {
     @Shadow
     @Mutable
     protected Text title;
@@ -48,6 +46,12 @@ public abstract class MultiplayerScreenMixin extends MultiplayerScreen {
 
     @Shadow
     private ButtonWidget buttonDelete;
+
+    @Shadow
+    public abstract void remove(Element child);
+
+    @Shadow
+    protected abstract <T extends Element & Drawable & Selectable> T addDrawableChild(T child);
 
     @Unique
     private final Map<ButtonWidget, ButtonWidget> krypton$buttons = new HashMap<>();

@@ -4,14 +4,17 @@ import io.github.apiiidj.krypton.gui.KryptonMenuButton;
 import io.github.apiiidj.krypton.gui.TitleBranding;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Drawable;
+import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.LogoDrawer;
+import net.minecraft.client.gui.Selectable;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SplashTextRenderer;
 import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.Element;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -28,11 +31,7 @@ import java.util.List;
  * text, Krypton wordmark and Material 3 menu buttons over the panorama.
  */
 @Mixin(TitleScreen.class)
-public abstract class TitleScreenMixin extends TitleScreen {
-    protected TitleScreenMixin() {
-        super(false);
-    }
-
+public abstract class TitleScreenMixin {
     @Shadow
     @Mutable
     private SplashTextRenderer splashText;
@@ -43,6 +42,18 @@ public abstract class TitleScreenMixin extends TitleScreen {
 
     @Shadow
     private List<Element> children;
+
+    @Shadow
+    protected int width;
+
+    @Shadow
+    protected int height;
+
+    @Shadow
+    public abstract void remove(Element child);
+
+    @Shadow
+    protected abstract <T extends Element & Drawable & Selectable> T addDrawableChild(T child);
 
     @Inject(method = "init", at = @At("TAIL"))
     private void kryptonTitleScreen(CallbackInfo ci) {
@@ -58,6 +69,7 @@ public abstract class TitleScreenMixin extends TitleScreen {
         };
 
         MinecraftClient client = MinecraftClient.getInstance();
+        Screen self = (Screen) (Object) this;
 
         List<Element> toRemove = new ArrayList<>();
         for (Element child : children) {
@@ -71,11 +83,11 @@ public abstract class TitleScreenMixin extends TitleScreen {
         int y = height / 4 + 48;
 
         addDrawableChild(new KryptonMenuButton(x, y, buttonWidth, buttonHeight,
-            Text.translatable("menu.singleplayer"), button -> client.setScreen(new SelectWorldScreen(this))));
+            Text.translatable("menu.singleplayer"), button -> client.setScreen(new SelectWorldScreen(self))));
         addDrawableChild(new KryptonMenuButton(x, y + 24, buttonWidth, buttonHeight,
-            Text.translatable("menu.multiplayer"), button -> client.setScreen(new MultiplayerScreen(this))));
+            Text.translatable("menu.multiplayer"), button -> client.setScreen(new MultiplayerScreen(self))));
         addDrawableChild(new KryptonMenuButton(x, y + 48, buttonWidth, buttonHeight,
-            Text.translatable("menu.options"), button -> client.setScreen(new OptionsScreen(this, client.options))));
+            Text.translatable("menu.options"), button -> client.setScreen(new OptionsScreen(self, client.options))));
         addDrawableChild(new KryptonMenuButton(x, y + 72, buttonWidth, buttonHeight,
             Text.translatable("menu.quit"), button -> client.scheduleStop()));
     }

@@ -41,7 +41,7 @@ public abstract class ChatPrefixMixin {
     }
 
     @Inject(method = "getPrefix", at = @At("HEAD"), cancellable = true)
-    private void kryptonPrefix(CallbackInfoReturnable<Text> cir) {
+    private static void kryptonPrefix(CallbackInfoReturnable<Text> cir) {
         if (customPrefixes.isEmpty()) {
             forcedPrefixClassName = null;
             cir.setReturnValue(krypton$prefix());
@@ -84,7 +84,7 @@ public abstract class ChatPrefixMixin {
     }
 
     @Inject(method = "getMeteorPrefix", at = @At("HEAD"), cancellable = true)
-    private void kryptonMeteorPrefix(CallbackInfoReturnable<Text> cir) {
+    private static void kryptonMeteorPrefix(CallbackInfoReturnable<Text> cir) {
         cir.setReturnValue(krypton$prefix());
     }
 }
