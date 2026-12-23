@@ -54,10 +54,6 @@ public final class ActiveModules extends Module {
         for (Module module : Modules.get().getAll()) {
             if (module.isActive() && module != this) active.add(module);
         }
-        // TEMP-DIAG: prove the event handler fires.
-        if (++renderCalls % 600 == 1) {
-            org.slf4j.LoggerFactory.getLogger("Krypton").info("DIAG ActiveModules render #{} active={}", renderCalls, active.size());
-        }
         if (active.isEmpty()) return;
         active.sort(Comparator.comparing(module -> module.title));
 

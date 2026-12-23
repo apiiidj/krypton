@@ -24,6 +24,12 @@ public final class KryptonAddon extends MeteorAddon {
 
     @Override
     public void onInitialize() {
+        // Orbit needs a lambda factory for the modules subpackage, like Meteor registers for addons.
+        try {
+            MeteorClient.EVENT_BUS.registerLambdaFactory("io.github.apiiidj.krypton.modules", (lookupInMethod, klass) -> (java.lang.invoke.MethodHandles.Lookup) lookupInMethod.invoke(null, klass, java.lang.invoke.MethodHandles.lookup()));
+        } catch (Throwable ignored) {
+        }
+
         MeteorClient.EVENT_BUS.subscribe(this);
 
         ActiveModules activeModules = new ActiveModules(CATEGORY);

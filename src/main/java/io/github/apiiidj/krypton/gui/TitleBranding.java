@@ -1,19 +1,15 @@
 package io.github.apiiidj.krypton.gui;
 
-import io.github.apiiidj.krypton.gui.render.FontAtlas;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.resource.language.I18n;
 
 /**
- * Krypton branding drawn over the vanilla title and multiplayer screens.
- * The title wordmark goes through the {@link DrawContext} (the deferred GUI
- * pass, which the panorama cannot cover); the multiplayer overlay uses the
- * Krypton {@link Gfx} renderer like the rest of the GUI.
+ * Krypton branding drawn over the vanilla title and multiplayer screens,
+ * through the {@link DrawContext} so it lands in the deferred GUI pass
+ * (immediate-mode draws would be covered by the panorama/widgets).
  */
 public final class TitleBranding {
-    private static final Ui UI = new Ui();
-
     private TitleBranding() {
     }
 
@@ -38,46 +34,24 @@ public final class TitleBranding {
         context.drawCenteredTextWithShadow(client.textRenderer, I18n.translate("krypton.menu.tagline"), (int) cx, barY + 8, 0xFFCFCFCF);
     }
 
-    private static void prepare() {
+    public static void drawMultiplayer(DrawContext context, int guiWidth, boolean glazedTabs, int brandY) {
         MinecraftClient client = MinecraftClient.getInstance();
-        double fbHeight = client.getWindow().getFramebufferHeight();
-        UI.scale = Math.clamp(fbHeight / 720.0, 1.0, 3.0);
-        UI.scheme = Scheme.dark(GuiState.get().accent().seed());
-        UI.gfx.begin();
-        UI.gfx.alpha = 1;
-    }
-
-    public static void drawMultiplayer(boolean glazedTabs, double brandY) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        double fbWidth = client.getWindow().getFramebufferWidth();
-
-        prepare();
-        Scheme scheme = UI.scheme;
+        int primary = Scheme.dark(GuiState.get().accent().seed()).primary();
 
         // Glazed draws its own tabs over the vanilla title area; repeat our
         // title below them so "Krypton Servers" stays readable.
         if (glazedTabs) {
-            FontAtlas title = UI.medium(12.5);
-            String text = I18n.translate("krypton.menu.servers");
-            float width = title.width(text);
-            double titleY = UI.dp(52);
-            UI.gfx.text(title, text, fbWidth / 2 - width / 2 + 1, titleY + 1, 0x80000000);
-            UI.gfx.text(title, text, fbWidth / 2 - width / 2, titleY, 0xFFFFFFFF);
+            context.drawCenteredTextWithShadow(client.textRenderer, I18n.translate("krypton.menu.servers"), guiWidth / 2, 52, 0xFFFFFFFF);
         }
 
         // Brand strip just above the bottom button rows.
-        FontAtlas name = UI.medium(11);
-        FontAtlas version = UI.regular(11);
         String word = "KRYPTON";
         String suffix = "· Minecraft 1.21.11";
-        double total = UI.dp(6) + UI.dp(6) + name.width(word) + UI.dp(6) + version.width(suffix);
-        double x = fbWidth / 2 - total / 2;
-        double centerY = brandY;
+        int total = 4 + 5 + client.textRenderer.getWidth(word) + 4 + client.textRenderer.getWidth(suffix);
+        int x = guiWidth / 2 - total / 2;
 
-        UI.gfx.circle(x + UI.dp(3), centerY, UI.dp(3), scheme.primary());
-        UI.gfx.text(name, word, x + UI.dp(10), centerY, 0xB3FFFFFF);
-        UI.gfx.text(version, suffix, x + UI.dp(10) + name.width(word) + UI.dp(4), centerY, 0x80FFFFFF);
-
-        UI.gfx.end();
+        context.fill(x, brandY - 2, x + 4, brandY + 2, primary);
+        context.drawTextWithShadow(client.textRenderer, word, x + 9, brandY - 4, 0xB3FFFFFF);
+        context.drawTextWithShadow(client.textRenderer, suffix, x + 13 + client.textRenderer.getWidth(word), brandY - 4, 0x80FFFFFF);
     }
 }
