@@ -1,7 +1,7 @@
 package io.github.apiiidj.krypton.mixin.compat;
 
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
-import net.minecraft.text.Formatting;
+import net.minecraft.util.Formatting;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;

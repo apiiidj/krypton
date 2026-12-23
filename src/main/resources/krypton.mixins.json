@@ -8,6 +8,7 @@
     "MultiplayerScreenMixin",
     "accessor.ButtonWidgetAccessor",
     "compat.ChatPrefixMixin",
+    "compat.PressableButtonMixin",
     "compat.GlazedBackgroundMixin",
     "compat.OpSecCyclingButtonMixin",
     "compat.OpSecScreenRedirectMixin",

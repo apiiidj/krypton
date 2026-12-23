@@ -4,14 +4,14 @@ import io.github.apiiidj.krypton.gui.render.Gfx;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
 
 /**
  * A vanilla {@link ButtonWidget} restyled as a Material 3 pill: used for the
  * title screen and server list buttons so the vanilla screens feel like
  * Krypton. Geometry, message, press action and active state stay vanilla;
- * only the rendering changes. Coordinates are GUI pixels, the {@link Gfx}
- * pass converts to framebuffer pixels.
+ * only the rendering changes (driven by {@code PressableButtonMixin}, since
+ * {@code renderWidget} is final in 1.21.11). Coordinates are GUI pixels, the
+ * {@link Gfx} pass converts to framebuffer pixels.
  */
 public final class KryptonMenuButton extends ButtonWidget {
     private static final Gfx GFX = new Gfx();
@@ -19,8 +19,8 @@ public final class KryptonMenuButton extends ButtonWidget {
     private static Scheme scheme;
     private static int schemeSeed = Integer.MIN_VALUE;
 
-    public KryptonMenuButton(int x, int y, int width, int height, Text message, PressAction onPress) {
-        super(x, y, width, height, message, onPress);
+    public KryptonMenuButton(int x, int y, int width, int height, net.minecraft.text.Text message, PressAction onPress) {
+        super(x, y, width, height, message, onPress, textSupplier -> textSupplier.get().asOrderedText());
     }
 
     private static Scheme scheme() {
@@ -33,7 +33,11 @@ public final class KryptonMenuButton extends ButtonWidget {
     }
 
     @Override
-    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void drawIcon(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Rendering is fully handled by renderCustom via PressableButtonMixin.
+    }
+
+    public void renderCustom(DrawContext context, int mouseX, int mouseY, float delta) {
         MinecraftClient client = MinecraftClient.getInstance();
         double ratio = client.getWindow().getFramebufferWidth() / (double) Math.max(1, client.getWindow().getWidth());
 

@@ -3,7 +3,7 @@ package io.github.apiiidj.krypton.gui;
 import baritone.api.BaritoneAPI;
 import baritone.api.IBaritone;
 import baritone.api.pathing.goals.GoalBlock;
-import baritone.api.utils.BlockOptionalMetaLookup;
+import baritone.api.utils.BlockOptionalMeta;
 import io.github.apiiidj.krypton.gui.render.FontAtlas;
 import io.github.apiiidj.krypton.gui.render.Icons;
 import meteordevelopment.meteorclient.gui.GuiThemes;
@@ -392,7 +392,7 @@ public final class BaritoneScreen extends WidgetScreen {
             if (coords) {
                 api.getCustomGoalProcess().setGoalAndPath(new GoalBlock(xCoord, yCoord, zCoord));
             } else {
-                api.getGetToBlockProcess().getToBlock(new BlockOptionalMetaLookup(text));
+                api.getGetToBlockProcess().getToBlock(new BlockOptionalMeta(text));
             }
             setFlash(String.format(I18n.translate("krypton.baritone.going"), text), false);
         } catch (Throwable throwable) {

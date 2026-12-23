@@ -41,6 +41,9 @@ public abstract class TitleScreenMixin extends TitleScreen {
     @Mutable
     private LogoDrawer logoDrawer;
 
+    @Shadow
+    private List<Element> children;
+
     @Inject(method = "init", at = @At("TAIL"))
     private void kryptonTitleScreen(CallbackInfo ci) {
         splashText = new SplashTextRenderer(Text.empty());

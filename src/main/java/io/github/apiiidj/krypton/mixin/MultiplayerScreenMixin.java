@@ -38,6 +38,9 @@ public abstract class MultiplayerScreenMixin extends MultiplayerScreen {
     protected Text title;
 
     @Shadow
+    private List<Element> children;
+
+    @Shadow
     private ButtonWidget buttonJoin;
 
     @Shadow

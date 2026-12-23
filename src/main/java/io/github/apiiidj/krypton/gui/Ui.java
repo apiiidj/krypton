@@ -18,7 +18,7 @@ import java.util.function.DoublePredicate;
  * <p>The interface is rebuilt every frame. Widgets register a region while they draw, and input is
  * resolved against the regions of the last frame, so what is visible is exactly what is clickable.
  */
-final class Ui {
+public final class Ui {
     @FunctionalInterface
     interface Press {
         void press(int button);
@@ -39,11 +39,11 @@ final class Ui {
 
     private record Clip(double x, double y, double width, double height) {}
 
-    final Gfx gfx = new Gfx();
-    Scheme scheme = Scheme.dark(Scheme.ACCENTS[0].seed());
+    public final Gfx gfx = new Gfx();
+    public Scheme scheme = Scheme.dark(Scheme.ACCENTS[0].seed());
 
     /** Framebuffer pixels per density-independent unit. */
-    double scale = 1;
+    public double scale = 1;
     double mouseX;
     double mouseY;
     Drag drag;
@@ -80,15 +80,15 @@ final class Ui {
         return frameSeconds;
     }
 
-    double dp(double units) {
+    public double dp(double units) {
         return units * scale;
     }
 
-    FontAtlas regular(double size) {
+    public FontAtlas regular(double size) {
         return FontAtlas.get(FontAtlas.Face.REGULAR, (int) Math.round(dp(size)));
     }
 
-    FontAtlas medium(double size) {
+    public FontAtlas medium(double size) {
         return FontAtlas.get(FontAtlas.Face.MEDIUM, (int) Math.round(dp(size)));
     }
 
