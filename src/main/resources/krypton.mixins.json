@@ -7,6 +7,7 @@
     "TitleScreenMixin",
     "MultiplayerScreenMixin",
     "accessor.ButtonWidgetAccessor",
+    "accessor.ScreenAccessor",
     "compat.ChatPrefixMixin",
     "compat.PressableButtonMixin",
     "compat.GlazedBackgroundMixin",
