@@ -21,7 +21,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.WorldChunk;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -314,8 +314,7 @@ public final class BaseFinder extends Module {
     }
 
     private void scanChunk(int cx, int cz) {
-        Chunk chunk = mc.world.getChunk(cx, cz);
-        if (chunk == null) return;
+        if (!(mc.world.getChunk(cx, cz) instanceof WorldChunk chunk)) return;
 
         for (BlockEntity be : chunk.getBlockEntities().values()) {
             Identifier id = Registries.BLOCK_ENTITY_TYPE.getId(be.getType());
