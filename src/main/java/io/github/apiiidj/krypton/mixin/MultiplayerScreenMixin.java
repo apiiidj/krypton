@@ -79,7 +79,20 @@ public abstract class MultiplayerScreenMixin {
         sync(buttonJoin);
         sync(buttonEdit);
         sync(buttonDelete);
-        TitleBranding.drawMultiplayer();
+
+        ScreenAccessor screen = (ScreenAccessor) (Object) this;
+        boolean glazedTabs = false;
+        for (Element child : screen.krypton$children()) {
+            if (child.getClass().getName().toLowerCase().contains("glazed")) {
+                glazedTabs = true;
+                break;
+            }
+        }
+
+        net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
+        double ratio = client.getWindow().getFramebufferWidth() / (double) Math.max(1, client.getWindow().getWidth());
+        double brandY = (screen.krypton$height() - 92) * ratio;
+        TitleBranding.drawMultiplayer(glazedTabs, brandY);
     }
 
     @Unique

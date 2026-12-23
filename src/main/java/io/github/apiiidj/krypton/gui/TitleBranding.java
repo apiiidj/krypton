@@ -3,10 +3,10 @@ package io.github.apiiidj.krypton.gui;
 import io.github.apiiidj.krypton.gui.render.FontAtlas;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.resource.language.I18n;
+import org.slf4j.LoggerFactory;
 
 /**
- * Krypton branding drawn over the vanilla title and multiplayer screens:
- * the wordmark on the title screen, a small brand chip on the server list.
+ * Krypton branding drawn over the vanilla title and multiplayer screens.
  * All coordinates are framebuffer pixels, like the rest of the GUI.
  */
 public final class TitleBranding {
@@ -24,70 +24,58 @@ public final class TitleBranding {
         UI.gfx.alpha = 1;
     }
 
+    // TEMP-DIAG: draw the wordmark at several sizes to find where glyph packing breaks.
     public static void drawTitle() {
         MinecraftClient client = MinecraftClient.getInstance();
         double fbWidth = client.getWindow().getFramebufferWidth();
         double fbHeight = client.getWindow().getFramebufferHeight();
 
         prepare();
-        Scheme scheme = UI.scheme;
 
-        // Wordmark, centred near the top where the vanilla logo used to be.
-        FontAtlas big = UI.medium(fbHeight * 0.062);
-        String word = "KRYPTON";
-        float wordWidth = big.width(word);
-        double centerX = fbWidth / 2;
-        double wordY = fbHeight * 0.145;
-
-        UI.gfx.text(big, word, centerX - wordWidth / 2 + 2, wordY + 2, 0x80000000);
-        UI.gfx.text(big, word, centerX - wordWidth / 2, wordY, 0xFFFFFFFF);
-
-        // Accent bar under the wordmark.
-        double barWidth = wordWidth * 0.32;
-        double barY = wordY + fbHeight * 0.062;
-        UI.gfx.rect(centerX - barWidth / 2, barY, barWidth, Math.max(2, UI.dp(3)), UI.dp(1.5), scheme.primary());
-
-        // Subtitle.
-        FontAtlas small = UI.regular(fbHeight * 0.016);
-        String subtitle = I18n.translate("krypton.menu.tagline");
-        float subtitleWidth = small.width(subtitle);
-        double subtitleY = barY + UI.dp(18);
-        UI.gfx.text(small, subtitle, centerX - subtitleWidth / 2 + 1, subtitleY + 1, 0x80000000);
-        UI.gfx.text(small, subtitle, centerX - subtitleWidth / 2, subtitleY, 0xE6FFFFFF);
-
-        // Footer, bottom left.
-        double footerY = fbHeight - UI.dp(16);
-        double footerX = UI.dp(12);
-        UI.gfx.circle(footerX + UI.dp(3), footerY, UI.dp(3), scheme.primary());
-        FontAtlas footerName = UI.medium(11.5);
-        FontAtlas footerVersion = UI.regular(11.5);
-        String version = "Minecraft 1.21.11";
-        UI.gfx.text(footerName, "Krypton", footerX + UI.dp(10), footerY + 1, 0x80000000);
-        UI.gfx.text(footerName, "Krypton", footerX + UI.dp(10), footerY, 0xFFFFFFFF);
-        double versionX = footerX + UI.dp(10) + footerName.width("Krypton") + UI.dp(6);
-        UI.gfx.text(footerVersion, "·", versionX, footerY + 1, 0x80000000);
-        UI.gfx.text(footerVersion, "·", versionX, footerY, 0xB3FFFFFF);
-        versionX += footerVersion.width("·") + UI.dp(6);
-        UI.gfx.text(footerVersion, version, versionX, footerY + 1, 0x80000000);
-        UI.gfx.text(footerVersion, version, versionX, footerY, 0xB3FFFFFF);
+        double[] sizes = {13, 20, 28, 40};
+        double y = fbHeight * 0.08;
+        for (double size : sizes) {
+            FontAtlas font = UI.medium(size);
+            String word = "KRYPTON";
+            float width = font.width(word);
+            LoggerFactory.getLogger("Krypton").info("DIAG wordmark size={} atlas={} width={}", size, font.size, width);
+            UI.gfx.text(font, word, fbWidth / 2 - width / 2, y, 0xFFFFFFFF);
+            y += fbHeight * 0.05;
+        }
 
         UI.gfx.end();
     }
 
-    public static void drawMultiplayer() {
+    public static void drawMultiplayer(boolean glazedTabs, double brandY) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        double fbWidth = client.getWindow().getFramebufferWidth();
+
         prepare();
         Scheme scheme = UI.scheme;
 
-        double x = UI.dp(12);
-        double y = UI.dp(13);
+        // Glazed draws its own tabs over the vanilla title area; repeat our
+        // title below them so "Krypton Servers" stays readable.
+        if (glazedTabs) {
+            FontAtlas title = UI.medium(12.5);
+            String text = I18n.translate("krypton.menu.servers");
+            float width = title.width(text);
+            double titleY = UI.dp(40);
+            UI.gfx.text(title, text, fbWidth / 2 - width / 2 + 1, titleY + 1, 0x80000000);
+            UI.gfx.text(title, text, fbWidth / 2 - width / 2, titleY, 0xFFFFFFFF);
+        }
 
-        UI.gfx.circle(x + UI.dp(3), y + UI.dp(7), UI.dp(3), scheme.primary());
+        // Brand strip just above the bottom button rows.
+        FontAtlas name = UI.medium(11);
+        FontAtlas version = UI.regular(11);
+        String word = "KRYPTON";
+        String suffix = "· Minecraft 1.21.11";
+        double total = UI.dp(6) + UI.dp(6) + name.width(word) + UI.dp(6) + version.width(suffix);
+        double x = fbWidth / 2 - total / 2;
+        double centerY = brandY;
 
-        FontAtlas name = UI.medium(13);
-        FontAtlas version = UI.regular(9.5);
-        UI.gfx.text(name, "KRYPTON", x + UI.dp(11), y + UI.dp(7), 0x80000000);
-        UI.gfx.text(name, "KRYPTON", x + UI.dp(11), y + UI.dp(6), 0xFFFFFFFF);
-        UI.gfx.text(version, "Minecraft 1.21.11", x + UI.dp(11), y + UI.dp(19), 0xB3FFFFFF);
+        UI.gfx.circle(x + UI.dp(3), centerY, UI.dp(3), scheme.primary());
+        UI.gfx.text(name, word, x + UI.dp(10), centerY, 0xB3FFFFFF);
+        UI.gfx.text(version, suffix, x + UI.dp(10) + name.width(word) + UI.dp(4), centerY, 0x80FFFFFF);
 
         UI.gfx.end();
     }

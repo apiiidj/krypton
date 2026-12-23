@@ -9,7 +9,10 @@ import meteordevelopment.meteorclient.systems.modules.Modules;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.text.Text;
 import net.minecraft.client.input.CharInput;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.client.util.Window;
@@ -113,11 +116,14 @@ public final class ScreenshotTest {
                 at(10, () -> clickNav(client, tabNavId("Profiles")));
                 at(45, () -> screenshot(client, "10-profiles"));
             } else if (tick == 575) {
-                client.setScreen(null);
-                at(25, () -> screenshot(client, "12-hud"));
-                at(30, () -> client.setScreen(new MultiplayerScreen(null)));
-                at(70, () -> screenshot(client, "13-servers"));
-                at(80, () -> finish(client));
+                client.setScreen(new TitleScreen(true));
+                at(30, () -> screenshot(client, "12-title"));
+                at(35, () -> client.setScreen(new Screen(Text.empty()) {
+                }));
+                at(60, () -> screenshot(client, "13-hud"));
+                at(65, () -> client.setScreen(new MultiplayerScreen(null)));
+                at(105, () -> screenshot(client, "14-servers"));
+                at(115, () -> finish(client));
             }
 
             if (!QUEUE.isEmpty()) {
