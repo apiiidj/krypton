@@ -1,20 +1,17 @@
 package io.github.apiiidj.krypton.mixin;
 
 import io.github.apiiidj.krypton.gui.KryptonMenuButton;
-import io.github.apiiidj.krypton.gui.TitleBranding;
 import io.github.apiiidj.krypton.mixin.accessor.ButtonWidgetAccessor;
 import io.github.apiiidj.krypton.mixin.accessor.ScreenAccessor;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
@@ -23,11 +20,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Restyles the multiplayer server list as Krypton's: retitled, Krypton
- * branding, and every vanilla button swapped for a Material 3 pill with the
- * same geometry, label and action. Join/Edit/Delete active states are synced
- * from the vanilla button fields each frame. Widgets are swapped through
- * {@link ScreenAccessor} lists.
+ * Restyles the multiplayer server list buttons as Material 3 pills with the
+ * same geometry, label and action as the vanilla buttons. Join/Edit/Delete
+ * active states are synced from the vanilla button fields each frame.
+ * Widgets are swapped through {@link ScreenAccessor} lists.
  */
 @Mixin(MultiplayerScreen.class)
 public abstract class MultiplayerScreenMixin {
@@ -42,12 +38,6 @@ public abstract class MultiplayerScreenMixin {
 
     @Unique
     private final Map<ButtonWidget, ButtonWidget> krypton$buttons = new HashMap<>();
-
-    // Screen.title is final, so the title text is swapped on its way into the super constructor.
-    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/Screen;<init>(Lnet/minecraft/text/Text;)V"), index = 0)
-    private static Text kryptonTitle(Text original) {
-        return Text.translatable("krypton.menu.servers");
-    }
 
     @Inject(method = "init", at = @At("TAIL"))
     private void kryptonServers(CallbackInfo ci) {
@@ -79,12 +69,6 @@ public abstract class MultiplayerScreenMixin {
         sync(buttonJoin);
         sync(buttonEdit);
         sync(buttonDelete);
-
-        ScreenAccessor screen = (ScreenAccessor) (Object) this;
-
-        ButtonWidget join = krypton$buttons.get(buttonJoin);
-        int brandY = join != null ? join.getY() - 12 : screen.krypton$height() - 88;
-        TitleBranding.drawMultiplayer(context, screen.krypton$width(), brandY);
     }
 
     @Unique

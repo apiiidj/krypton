@@ -2,6 +2,7 @@ package io.github.apiiidj.krypton;
 
 import io.github.apiiidj.krypton.gui.ClickGui;
 import io.github.apiiidj.krypton.modules.ActiveModules;
+import io.github.apiiidj.krypton.modules.BaseFinder;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.events.meteor.KeyEvent;
@@ -35,6 +36,8 @@ public final class KryptonAddon extends MeteorAddon {
         ActiveModules activeModules = new ActiveModules(CATEGORY);
         Modules.get().add(activeModules);
         activeModules.enable();
+
+        Modules.get().add(new BaseFinder(CATEGORY));
     }
 
     @Override

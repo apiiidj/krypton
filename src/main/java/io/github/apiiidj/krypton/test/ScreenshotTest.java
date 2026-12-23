@@ -1,6 +1,7 @@
 package io.github.apiiidj.krypton.test;
 
 import io.github.apiiidj.krypton.gui.ClickGui;
+import io.github.apiiidj.krypton.modules.BaseFinder;
 import meteordevelopment.meteorclient.gui.tabs.Tab;
 import meteordevelopment.meteorclient.gui.tabs.Tabs;
 import meteordevelopment.meteorclient.gui.tabs.builtin.PathManagerTab;
@@ -84,6 +85,10 @@ public final class ScreenshotTest {
                 // Tour schedule starts only after world boot + HUD capture (tick resets there).
             } else if (tick >= 10 && !guiOpened) {
                 guiOpened = true;
+                // Smoke test: Base Finder scans the fresh world in the background.
+                Modules.get().getAll().stream()
+                    .filter(m -> m instanceof BaseFinder)
+                    .forEach(m -> m.enable());
                 ClickGui.open();
                 if (client.currentScreen instanceof ClickGui gui) clickGui = gui;
                 at(35, () -> screenshot(client, "01-overview"));
