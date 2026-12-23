@@ -81,20 +81,13 @@ public abstract class MultiplayerScreenMixin {
         sync(buttonDelete);
 
         ScreenAccessor screen = (ScreenAccessor) (Object) this;
-        boolean glazedTabs = false;
-        for (Element child : screen.krypton$children()) {
-            if (child.getClass().getName().toLowerCase().contains("glazed")) {
-                glazedTabs = true;
-                break;
-            }
-        }
 
         int topButtonY = Integer.MAX_VALUE;
         for (ButtonWidget button : krypton$buttons.values()) {
             topButtonY = Math.min(topButtonY, button.getY());
         }
-        int brandY = topButtonY == Integer.MAX_VALUE ? screen.krypton$height() - 92 : topButtonY - 14;
-        TitleBranding.drawMultiplayer(context, screen.krypton$width(), glazedTabs, brandY);
+        int brandY = topButtonY == Integer.MAX_VALUE ? screen.krypton$height() - 92 : topButtonY - 18;
+        TitleBranding.drawMultiplayer(context, screen.krypton$width(), brandY);
     }
 
     @Unique

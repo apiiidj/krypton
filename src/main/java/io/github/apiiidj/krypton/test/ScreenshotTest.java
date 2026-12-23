@@ -49,6 +49,8 @@ public final class ScreenshotTest {
 
         try {
             if (tick == 10) {
+                // No screen is open yet: capture the plain HUD (Active Modules list).
+                if (client.player != null && client.world != null) screenshot(client, "00-hud");
                 ClickGui.open();
                 if (client.currentScreen instanceof ClickGui gui) clickGui = gui;
                 at(35, () -> screenshot(client, "01-overview"));

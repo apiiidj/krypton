@@ -34,24 +34,22 @@ public final class TitleBranding {
         context.drawCenteredTextWithShadow(client.textRenderer, I18n.translate("krypton.menu.tagline"), (int) cx, barY + 8, 0xFFCFCFCF);
     }
 
-    public static void drawMultiplayer(DrawContext context, int guiWidth, boolean glazedTabs, int brandY) {
+    public static void drawMultiplayer(DrawContext context, int guiWidth, int brandY) {
         MinecraftClient client = MinecraftClient.getInstance();
         int primary = Scheme.dark(GuiState.get().accent().seed()).primary();
 
-        // Glazed draws its own tabs over the vanilla title area; repeat our
-        // title below them so "Krypton Servers" stays readable.
-        if (glazedTabs) {
-            context.drawCenteredTextWithShadow(client.textRenderer, I18n.translate("krypton.menu.servers"), guiWidth / 2, 52, 0xFFFFFFFF);
-        }
+        // Our title again below the vanilla one: Glazed's tabs sit on top of
+        // the vanilla title area, so this lower copy stays readable either way.
+        context.drawCenteredTextWithShadow(client.textRenderer, I18n.translate("krypton.menu.servers"), guiWidth / 2, 52, 0xFFFFFFFF);
 
         // Brand strip just above the bottom button rows.
         String word = "KRYPTON";
         String suffix = "· Minecraft 1.21.11";
-        int total = 4 + 5 + client.textRenderer.getWidth(word) + 4 + client.textRenderer.getWidth(suffix);
+        int total = 5 + 5 + client.textRenderer.getWidth(word) + 4 + client.textRenderer.getWidth(suffix);
         int x = guiWidth / 2 - total / 2;
 
-        context.fill(x, brandY - 2, x + 4, brandY + 2, primary);
-        context.drawTextWithShadow(client.textRenderer, word, x + 9, brandY - 4, 0xB3FFFFFF);
-        context.drawTextWithShadow(client.textRenderer, suffix, x + 13 + client.textRenderer.getWidth(word), brandY - 4, 0x80FFFFFF);
+        context.fill(x, brandY - 2, x + 5, brandY + 3, primary);
+        context.drawTextWithShadow(client.textRenderer, word, x + 10, brandY - 4, 0xFFFFFFFF);
+        context.drawTextWithShadow(client.textRenderer, suffix, x + 14 + client.textRenderer.getWidth(word), brandY - 4, 0xB3FFFFFF);
     }
 }
