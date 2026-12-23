@@ -50,9 +50,16 @@ public final class ScreenshotTest {
         tick++;
 
         try {
-            if (!hudShot && client.player != null && client.world != null && client.currentScreen == null) {
-                hudShot = true;
-                screenshot(client, "00-hud");
+            if (!hudShot && client.player != null && client.world != null) {
+                // Dismiss any auto-opened screen (e.g. Minecraft's narrator onboarding)
+                // so the plain HUD is visible, then capture once no screen is open.
+                if (client.currentScreen != null && !(client.currentScreen instanceof ClickGui)) {
+                    client.setScreen(null);
+                }
+                if (client.currentScreen == null) {
+                    hudShot = true;
+                    screenshot(client, "00-hud");
+                }
             }
 
             if (tick >= 10 && hudShot && !guiOpened) {
