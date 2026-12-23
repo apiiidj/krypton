@@ -19,6 +19,7 @@ import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -29,6 +30,8 @@ import java.util.List;
 /**
  * Turns the vanilla title screen into Krypton's: no Minecraft logo, no splash
  * text, Krypton wordmark and Material 3 menu buttons over the panorama.
+ * Widgets are swapped by editing Screen's child/drawable/selectable lists
+ * directly (no reliance on the add/remove helper method names).
  */
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin {
@@ -44,16 +47,16 @@ public abstract class TitleScreenMixin {
     private List<Element> children;
 
     @Shadow
+    private List<Drawable> drawables;
+
+    @Shadow
+    private List<Selectable> selectables;
+
+    @Shadow
     protected int width;
 
     @Shadow
     protected int height;
-
-    @Shadow
-    public abstract void remove(Element child);
-
-    @Shadow
-    protected abstract <T extends Element & Drawable & Selectable> T addDrawableChild(T child);
 
     @Inject(method = "init", at = @At("TAIL"))
     private void kryptonTitleScreen(CallbackInfo ci) {
@@ -75,21 +78,35 @@ public abstract class TitleScreenMixin {
         for (Element child : children) {
             if (child instanceof ButtonWidget) toRemove.add(child);
         }
-        for (Element child : toRemove) remove(child);
+        for (Element child : toRemove) removeWidget(child);
 
         int buttonWidth = 200;
         int buttonHeight = 20;
         int x = (width - buttonWidth) / 2;
         int y = height / 4 + 48;
 
-        addDrawableChild(new KryptonMenuButton(x, y, buttonWidth, buttonHeight,
+        addWidget(new KryptonMenuButton(x, y, buttonWidth, buttonHeight,
             Text.translatable("menu.singleplayer"), button -> client.setScreen(new SelectWorldScreen(self))));
-        addDrawableChild(new KryptonMenuButton(x, y + 24, buttonWidth, buttonHeight,
+        addWidget(new KryptonMenuButton(x, y + 24, buttonWidth, buttonHeight,
             Text.translatable("menu.multiplayer"), button -> client.setScreen(new MultiplayerScreen(self))));
-        addDrawableChild(new KryptonMenuButton(x, y + 48, buttonWidth, buttonHeight,
+        addWidget(new KryptonMenuButton(x, y + 48, buttonWidth, buttonHeight,
             Text.translatable("menu.options"), button -> client.setScreen(new OptionsScreen(self, client.options))));
-        addDrawableChild(new KryptonMenuButton(x, y + 72, buttonWidth, buttonHeight,
+        addWidget(new KryptonMenuButton(x, y + 72, buttonWidth, buttonHeight,
             Text.translatable("menu.quit"), button -> client.scheduleStop()));
+    }
+
+    @Unique
+    private void removeWidget(Element child) {
+        children.remove(child);
+        drawables.remove(child);
+        selectables.remove(child);
+    }
+
+    @Unique
+    private void addWidget(KryptonMenuButton button) {
+        children.add(button);
+        drawables.add(button);
+        selectables.add(button);
     }
 
     @Inject(method = "render", at = @At("TAIL"))

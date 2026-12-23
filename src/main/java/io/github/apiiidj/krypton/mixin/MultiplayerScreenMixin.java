@@ -27,7 +27,8 @@ import java.util.Map;
  * Restyles the multiplayer server list as Krypton's: retitled, Krypton
  * branding, and every vanilla button swapped for a Material 3 pill with the
  * same geometry, label and action. Join/Edit/Delete active states are synced
- * from the vanilla button fields each frame.
+ * from the vanilla button fields each frame. Widgets are swapped by editing
+ * Screen's child/drawable/selectable lists directly.
  */
 @Mixin(MultiplayerScreen.class)
 public abstract class MultiplayerScreenMixin {
@@ -39,6 +40,12 @@ public abstract class MultiplayerScreenMixin {
     private List<Element> children;
 
     @Shadow
+    private List<Drawable> drawables;
+
+    @Shadow
+    private List<Selectable> selectables;
+
+    @Shadow
     private ButtonWidget buttonJoin;
 
     @Shadow
@@ -46,12 +53,6 @@ public abstract class MultiplayerScreenMixin {
 
     @Shadow
     private ButtonWidget buttonDelete;
-
-    @Shadow
-    public abstract void remove(Element child);
-
-    @Shadow
-    protected abstract <T extends Element & Drawable & Selectable> T addDrawableChild(T child);
 
     @Unique
     private final Map<ButtonWidget, ButtonWidget> krypton$buttons = new HashMap<>();
@@ -67,12 +68,16 @@ public abstract class MultiplayerScreenMixin {
         }
 
         for (ButtonWidget old : olds) {
-            remove(old);
+            children.remove(old);
+            drawables.remove(old);
+            selectables.remove(old);
             KryptonMenuButton button = new KryptonMenuButton(old.getX(), old.getY(), old.getWidth(), old.getHeight(),
                 old.getMessage(), ((ButtonWidgetAccessor) old).krypton$onPress());
             button.active = old.active;
             button.visible = old.visible;
-            addDrawableChild(button);
+            children.add(button);
+            drawables.add(button);
+            selectables.add(button);
             krypton$buttons.put(old, button);
         }
     }
