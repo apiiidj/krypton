@@ -119,14 +119,39 @@ public final class ClickGui extends WidgetScreen {
     private Predicate<Module> filter() {
         if (search.isBlank()) return module -> true;
 
-        String query = search.toLowerCase(Locale.ROOT).strip();
+        // Matching ignores case, spaces and punctuation, so "base finder" finds RTPBaseFinder
+        // and "aura kill" finds Kill Aura: the compact query must appear, or every word of it must.
+        String compact = normalize(search);
+        List<String> words = new ArrayList<>();
+        for (String word : search.toLowerCase(Locale.ROOT).split("[^a-z0-9]+")) {
+            if (!word.isEmpty()) words.add(word);
+        }
+
         return module -> {
-            if (module.title.toLowerCase(Locale.ROOT).contains(query) || module.name.contains(query)) return true;
+            String title = normalize(module.title);
+            String name = normalize(module.name);
+            if (title.contains(compact) || name.contains(compact)) return true;
+
             for (String alias : module.aliases) {
-                if (alias.toLowerCase(Locale.ROOT).contains(query)) return true;
+                if (normalize(alias).contains(compact)) return true;
             }
-            return query.length() > 3 && module.description.toLowerCase(Locale.ROOT).contains(query);
+
+            String haystack = title + " " + name;
+            boolean allWords = !words.isEmpty();
+            for (String word : words) {
+                if (!haystack.contains(word)) {
+                    allWords = false;
+                    break;
+                }
+            }
+            if (allWords) return true;
+
+            return compact.length() > 3 && normalize(module.description).contains(compact);
         };
+    }
+
+    private static String normalize(String text) {
+        return text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
     private void drawPanels(double width, double height, double slide) {

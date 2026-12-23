@@ -184,10 +184,13 @@ final class CategoryPanel {
         ui.text(module.isActive() ? ui.medium(12) : ui.regular(12), module.title, left + ui.dp(8), y + height / 2,
             right - left - ui.dp(10), color);
 
+        // The expand strip is generously sized and always registered (the icon itself only
+        // shows on hover or when open): a thin, hover-only target is miserable to click.
+        double chevronW = ui.dp(28);
+        ui.region(new RowId(key, module.name + "#expand"), left + width - chevronW, top, chevronW, ui.dp(23),
+            button -> toggle(expanded, module), null);
         if (showChevron) {
-            double chevronX = left + width - ui.dp(16);
-            ui.region(new RowId(key, module.name + "#expand"), chevronX, top, ui.dp(16), ui.dp(23), button -> toggle(expanded, module), null);
-            ui.icon(open ? Icons.EXPAND_LESS : Icons.CHEVRON_RIGHT, chevronX + ui.dp(7), y + height / 2, 13, color);
+            ui.icon(open ? Icons.EXPAND_LESS : Icons.CHEVRON_RIGHT, left + width - ui.dp(9), y + height / 2, 13, color);
         }
     }
 

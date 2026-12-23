@@ -10,6 +10,7 @@ addons bundled in, behind a custom Material 3 click GUI.
   scroll with the wheel. Left-click a module to toggle it, right-click to expand its settings,
   middle-click to bind a key.
 - The search field at the top filters modules by name, alias and (for longer queries) description.
+  Matching ignores case, spaces, dashes and word order, so `base finder` finds RTPBaseFinder.
   Typing just works while the menu is open; Backspace edits, Esc clears.
 - The bottom bar jumps to the other screens (Config, GUI, HUD, Friends, Macros, Profiles),
   cycles the accent colour, or resets the layout. Ctrl+wheel zooms the whole menu.

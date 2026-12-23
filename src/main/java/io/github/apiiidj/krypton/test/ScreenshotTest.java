@@ -77,43 +77,41 @@ public final class ScreenshotTest {
                 at(10, () -> type(client, "elytra"));
                 at(40, () -> screenshot(client, "03-search"));
             } else if (tick == 175) {
-                // Back to the plain menu, then tour the reskinned Baritone and OpSec screens.
-                if (client.currentScreen instanceof ClickGui gui) {
-                    double[] clear = gui.searchClearCenter();
-                    if (clear != null) {
-                        moveCursor(client, clear[0], clear[1]);
-                        click(client, clear[0], clear[1], GLFW.GLFW_MOUSE_BUTTON_LEFT);
-                    }
-                }
-                at(5, () -> clickNav(client, baritoneNavId()));
-                at(35, () -> screenshot(client, "04-baritone"));
-                at(40, () -> {
+                // Clear the elytra search, prove loose search matching on "base finder",
+                // then tour the reskinned Baritone and OpSec screens.
+                clearSearch(client);
+                at(10, () -> type(client, "base finder"));
+                at(35, () -> screenshot(client, "11-search2"));
+                at(40, () -> clearSearch(client));
+                at(45, () -> clickNav(client, baritoneNavId()));
+                at(75, () -> screenshot(client, "04-baritone"));
+                at(80, () -> {
                     if (clickGui != null) client.setScreen(clickGui);
                 });
-                at(45, () -> clickNav(client, "opsec"));
-                at(75, () -> screenshot(client, "05-opsec"));
-            } else if (tick == 255) {
+                at(85, () -> clickNav(client, "opsec"));
+                at(115, () -> screenshot(client, "05-opsec"));
+            } else if (tick == 295) {
                 if (clickGui != null) client.setScreen(clickGui);
-            } else if (tick == 270) {
+            } else if (tick == 310) {
                 clickNav(client, tabNavId("Friends"));
                 at(35, () -> screenshot(client, "06-friends"));
-            } else if (tick == 315) {
+            } else if (tick == 355) {
                 if (clickGui != null) client.setScreen(clickGui);
                 at(10, () -> clickNav(client, tabNavId("Config")));
                 at(45, () -> screenshot(client, "07-config"));
-            } else if (tick == 370) {
+            } else if (tick == 410) {
                 if (clickGui != null) client.setScreen(clickGui);
                 at(10, () -> clickNav(client, tabNavId("HUD")));
                 at(45, () -> screenshot(client, "08-hud"));
-            } else if (tick == 425) {
+            } else if (tick == 465) {
                 if (clickGui != null) client.setScreen(clickGui);
                 at(10, () -> clickNav(client, tabNavId("Macros")));
                 at(45, () -> screenshot(client, "09-macros"));
-            } else if (tick == 480) {
+            } else if (tick == 520) {
                 if (clickGui != null) client.setScreen(clickGui);
                 at(10, () -> clickNav(client, tabNavId("Profiles")));
                 at(45, () -> screenshot(client, "10-profiles"));
-            } else if (tick == 535) {
+            } else if (tick == 575) {
                 finish(client);
             }
 
@@ -163,6 +161,16 @@ public final class ScreenshotTest {
         if (done) return;
         done = true;
         client.stop();
+    }
+
+    private static void clearSearch(MinecraftClient client) {
+        if (client.currentScreen instanceof ClickGui gui) {
+            double[] clear = gui.searchClearCenter();
+            if (clear != null) {
+                moveCursor(client, clear[0], clear[1]);
+                click(client, clear[0], clear[1], GLFW.GLFW_MOUSE_BUTTON_LEFT);
+            }
+        }
     }
 
     private static void clickNav(MinecraftClient client, String id) {
