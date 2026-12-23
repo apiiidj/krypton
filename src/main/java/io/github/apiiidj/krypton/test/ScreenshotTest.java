@@ -151,17 +151,19 @@ public final class ScreenshotTest {
                 at(10, () -> clickNav(client, tabNavId("Profiles")));
                 at(45, () -> screenshot(client, "10-profiles"));
             } else if (tick == 575) {
-                client.setScreen(new TitleScreen(true));
-                at(30, () -> screenshot(client, "12-title"));
-                at(35, () -> client.setScreen(new Screen(Text.empty()) {
+                // Disconnect first so the world unloads and the title/multiplayer
+                // screens render over the panorama, exactly as in normal play.
+                client.disconnect(new TitleScreen(true), false, true);
+                at(60, () -> screenshot(client, "12-title"));
+                at(65, () -> client.setScreen(new Screen(Text.empty()) {
                 }));
-                at(38, () -> {
+                at(68, () -> {
                     if (client.currentScreen != null) client.currentScreen.close();
                 });
-                at(60, () -> screenshot(client, "13-hud"));
-                at(65, () -> client.setScreen(new MultiplayerScreen(null)));
-                at(105, () -> screenshot(client, "14-servers"));
-                at(115, () -> finish(client));
+                at(90, () -> screenshot(client, "13-hud"));
+                at(95, () -> client.setScreen(new MultiplayerScreen(null)));
+                at(140, () -> screenshot(client, "14-servers"));
+                at(150, () -> finish(client));
             }
 
             if (!QUEUE.isEmpty()) {
