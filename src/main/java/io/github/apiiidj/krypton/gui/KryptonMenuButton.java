@@ -20,7 +20,7 @@ public final class KryptonMenuButton extends ButtonWidget {
     private static int schemeSeed = Integer.MIN_VALUE;
 
     public KryptonMenuButton(int x, int y, int width, int height, net.minecraft.text.Text message, PressAction onPress) {
-        super(x, y, width, height, message, onPress, textSupplier -> textSupplier.get().asOrderedText());
+        super(x, y, width, height, message, onPress, textSupplier -> textSupplier.get().copy());
     }
 
     private static Scheme scheme() {
