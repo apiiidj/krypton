@@ -90,6 +90,6 @@ public abstract class TitleScreenMixin {
 
     @Inject(method = "render", at = @At("TAIL"))
     private void kryptonBranding(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        TitleBranding.drawTitle();
+        TitleBranding.drawTitle(context, ((ScreenAccessor) (Object) this).krypton$width());
     }
 }

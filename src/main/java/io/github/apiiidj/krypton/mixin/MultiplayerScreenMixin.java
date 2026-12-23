@@ -91,7 +91,13 @@ public abstract class MultiplayerScreenMixin {
 
         net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
         double ratio = client.getWindow().getFramebufferWidth() / (double) Math.max(1, client.getWindow().getWidth());
-        double brandY = (screen.krypton$height() - 92) * ratio;
+        double topButtonY = Double.MAX_VALUE;
+        for (ButtonWidget button : krypton$buttons.values()) {
+            topButtonY = Math.min(topButtonY, button.getY());
+        }
+        double brandY = topButtonY == Double.MAX_VALUE
+            ? (screen.krypton$height() - 92) * ratio
+            : (topButtonY - 16) * ratio;
         TitleBranding.drawMultiplayer(glazedTabs, brandY);
     }
 

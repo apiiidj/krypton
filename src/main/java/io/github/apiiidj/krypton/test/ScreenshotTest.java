@@ -120,6 +120,9 @@ public final class ScreenshotTest {
                 at(30, () -> screenshot(client, "12-title"));
                 at(35, () -> client.setScreen(new Screen(Text.empty()) {
                 }));
+                at(38, () -> {
+                    if (client.currentScreen != null) client.currentScreen.close();
+                });
                 at(60, () -> screenshot(client, "13-hud"));
                 at(65, () -> client.setScreen(new MultiplayerScreen(null)));
                 at(105, () -> screenshot(client, "14-servers"));

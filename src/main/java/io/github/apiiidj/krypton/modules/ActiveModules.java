@@ -40,6 +40,7 @@ public final class ActiveModules extends Module {
         .build());
 
     private final Ui ui = new Ui();
+    private static int renderCalls;
 
     public ActiveModules(Category category) {
         super(category, "active-modules", "Always-on list of the currently active modules.");
@@ -52,6 +53,10 @@ public final class ActiveModules extends Module {
         List<Module> active = new ArrayList<>();
         for (Module module : Modules.get().getAll()) {
             if (module.isActive() && module != this) active.add(module);
+        }
+        // TEMP-DIAG: prove the event handler fires.
+        if (++renderCalls % 600 == 1) {
+            org.slf4j.LoggerFactory.getLogger("Krypton").info("DIAG ActiveModules render #{} active={}", renderCalls, active.size());
         }
         if (active.isEmpty()) return;
         active.sort(Comparator.comparing(module -> module.title));

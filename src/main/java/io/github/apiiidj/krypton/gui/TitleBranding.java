@@ -2,17 +2,40 @@ package io.github.apiiidj.krypton.gui;
 
 import io.github.apiiidj.krypton.gui.render.FontAtlas;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.resource.language.I18n;
-import org.slf4j.LoggerFactory;
 
 /**
  * Krypton branding drawn over the vanilla title and multiplayer screens.
- * All coordinates are framebuffer pixels, like the rest of the GUI.
+ * The title wordmark goes through the {@link DrawContext} (the deferred GUI
+ * pass, which the panorama cannot cover); the multiplayer overlay uses the
+ * Krypton {@link Gfx} renderer like the rest of the GUI.
  */
 public final class TitleBranding {
     private static final Ui UI = new Ui();
 
     private TitleBranding() {
+    }
+
+    public static void drawTitle(DrawContext context, int guiWidth) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        int primary = Scheme.dark(GuiState.get().accent().seed()).primary();
+
+        float cx = guiWidth / 2f;
+        float cy = 44f;
+        float scale = 4f;
+
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(cx, cy, 0);
+        context.getMatrices().scale(scale, scale, 1f);
+        context.drawCenteredTextWithShadow(client.textRenderer, "KRYPTON", 0, -4, 0xFFFFFFFF);
+        context.getMatrices().popMatrix();
+
+        int wordWidth = client.textRenderer.getWidth("KRYPTON");
+        int barWidth = (int) (wordWidth * scale * 0.32);
+        int barY = (int) (cy + 26);
+        context.fill((int) cx - barWidth / 2, barY, (int) cx + barWidth / 2, barY + 3, primary);
+        context.drawCenteredTextWithShadow(client.textRenderer, I18n.translate("krypton.menu.tagline"), (int) cx, barY + 8, 0xFFCFCFCF);
     }
 
     private static void prepare() {
@@ -22,28 +45,6 @@ public final class TitleBranding {
         UI.scheme = Scheme.dark(GuiState.get().accent().seed());
         UI.gfx.begin();
         UI.gfx.alpha = 1;
-    }
-
-    // TEMP-DIAG: draw the wordmark at several sizes to find where glyph packing breaks.
-    public static void drawTitle() {
-        MinecraftClient client = MinecraftClient.getInstance();
-        double fbWidth = client.getWindow().getFramebufferWidth();
-        double fbHeight = client.getWindow().getFramebufferHeight();
-
-        prepare();
-
-        double[] sizes = {13, 20, 28, 40};
-        double y = fbHeight * 0.08;
-        for (double size : sizes) {
-            FontAtlas font = UI.medium(size);
-            String word = "KRYPTON";
-            float width = font.width(word);
-            LoggerFactory.getLogger("Krypton").info("DIAG wordmark size={} atlas={} width={}", size, font.size, width);
-            UI.gfx.text(font, word, fbWidth / 2 - width / 2, y, 0xFFFFFFFF);
-            y += fbHeight * 0.05;
-        }
-
-        UI.gfx.end();
     }
 
     public static void drawMultiplayer(boolean glazedTabs, double brandY) {
@@ -59,7 +60,7 @@ public final class TitleBranding {
             FontAtlas title = UI.medium(12.5);
             String text = I18n.translate("krypton.menu.servers");
             float width = title.width(text);
-            double titleY = UI.dp(40);
+            double titleY = UI.dp(52);
             UI.gfx.text(title, text, fbWidth / 2 - width / 2 + 1, titleY + 1, 0x80000000);
             UI.gfx.text(title, text, fbWidth / 2 - width / 2, titleY, 0xFFFFFFFF);
         }
