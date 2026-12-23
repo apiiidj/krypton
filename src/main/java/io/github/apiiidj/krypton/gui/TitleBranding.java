@@ -26,8 +26,8 @@ public final class TitleBranding {
         float scale = 4f;
 
         context.getMatrices().pushMatrix();
-        context.getMatrices().translate(cx, cy, 0);
-        context.getMatrices().scale(scale, scale, 1f);
+        context.getMatrices().translate(cx, cy);
+        context.getMatrices().scale(scale, scale);
         context.drawCenteredTextWithShadow(client.textRenderer, "KRYPTON", 0, -4, 0xFFFFFFFF);
         context.getMatrices().popMatrix();
 
