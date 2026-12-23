@@ -46,6 +46,7 @@ public final class ScreenshotTest {
     private static boolean hudShot;
     private static boolean guiOpened;
     private static boolean worldStarted;
+    private static int hudReadyTicks;
     private static ClickGui clickGui;
 
     private ScreenshotTest() {
@@ -66,11 +67,12 @@ public final class ScreenshotTest {
 
             if (!hudShot && client.player != null && client.world != null) {
                 // Dismiss any auto-opened screen (e.g. Minecraft's narrator onboarding)
-                // so the plain HUD is visible, then capture once no screen is open.
+                // so the plain HUD is visible, then wait for terrain loading to finish
+                // before capturing the plain HUD (Active Modules list).
                 if (client.currentScreen != null && !(client.currentScreen instanceof ClickGui)) {
                     client.setScreen(null);
                 }
-                if (client.currentScreen == null) {
+                if (client.currentScreen == null && ++hudReadyTicks >= 30) {
                     hudShot = true;
                     screenshot(client, "00-hud");
                     // Restart the tour clock now that a world is loaded.
