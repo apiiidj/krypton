@@ -127,6 +127,8 @@ dependencies {
 
     modInclude("meteordevelopment:meteor-client:1.21.11-SNAPSHOT")
     modCompileOnly("meteordevelopment:orbit:0.2.4")
+    // Baritone API for the Krypton control panel; at runtime the pinned nested jar provides it.
+    modCompileOnly("meteordevelopment:baritone:1.21.11-SNAPSHOT")
 
     // Baritone touches NetherPathfinder during BaritoneAPI's static init, so the dev client
     // crashes on startup without it. Runtime-only: in the released jar it stays nested

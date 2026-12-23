@@ -4,12 +4,18 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "TabMixin",
+    "TitleScreenMixin",
+    "MultiplayerScreenMixin",
+    "accessor.ButtonWidgetAccessor",
+    "compat.ChatPrefixMixin",
     "compat.GlazedBackgroundMixin",
     "compat.OpSecCyclingButtonMixin",
     "compat.OpSecScreenRedirectMixin",
     "compat.OpSecSettingsMixin",
     "compat.RejectsKickCommandMixin",
-    "compat.TitleCreditsMixin"
+    "compat.SplashOverrideMixin",
+    "compat.TitleCreditsMixin",
+    "compat.WindowTitleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

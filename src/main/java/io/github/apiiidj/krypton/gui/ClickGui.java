@@ -261,6 +261,7 @@ public final class ClickGui extends WidgetScreen {
             if (tab instanceof ModulesTab) continue;
 
             int icon = switch (tab.name) {
+                case "Baritone" -> Icons.MAP;
                 case "Config" -> Icons.SETTINGS;
                 case "GUI" -> Icons.TUNE;
                 case "HUD" -> Icons.DASHBOARD;

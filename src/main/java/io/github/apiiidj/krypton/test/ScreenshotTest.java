@@ -9,6 +9,7 @@ import meteordevelopment.meteorclient.systems.modules.Modules;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.input.CharInput;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.client.util.Window;
@@ -112,7 +113,9 @@ public final class ScreenshotTest {
                 at(10, () -> clickNav(client, tabNavId("Profiles")));
                 at(45, () -> screenshot(client, "10-profiles"));
             } else if (tick == 575) {
-                finish(client);
+                client.setScreen(new MultiplayerScreen(null));
+                at(40, () -> screenshot(client, "12-servers"));
+                at(50, () -> finish(client));
             }
 
             if (!QUEUE.isEmpty()) {

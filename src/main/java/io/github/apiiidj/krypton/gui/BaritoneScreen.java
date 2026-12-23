@@ -1,5 +1,9 @@
 package io.github.apiiidj.krypton.gui;
 
+import baritone.api.BaritoneAPI;
+import baritone.api.IBaritone;
+import baritone.api.pathing.goals.GoalBlock;
+import baritone.api.utils.BlockOptionalMetaLookup;
 import io.github.apiiidj.krypton.gui.render.FontAtlas;
 import io.github.apiiidj.krypton.gui.render.Icons;
 import meteordevelopment.meteorclient.gui.GuiThemes;
@@ -13,8 +17,10 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.input.CharInput;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.entity.player.PlayerEntity;
 import org.lwjgl.glfw.GLFW;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -23,10 +29,9 @@ import java.util.function.Predicate;
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 /**
- * Baritone's settings in the Krypton interface, instead of Meteor's tab screen.
- *
- * <p>Meteor already wraps every Baritone setting into a {@link Settings} block
- * ({@code PathManagers.get().getSettings()}); this screen simply draws those with
+ * Baritone in the Krypton interface: a programmable control panel on top
+ * (mine, go to, farm, follow, explore, autobuild from a schematic file, stop,
+ * with a live status line) and Meteor's Baritone settings below, drawn with
  * {@link SettingViews} in a single scrolling card.
  */
 public final class BaritoneScreen extends WidgetScreen {
@@ -39,6 +44,16 @@ public final class BaritoneScreen extends WidgetScreen {
     private double scrollTarget;
     private double scroll;
     private boolean armed;
+
+    // Control panel state
+    private String focusField;
+    private String mineBlocks = "diamond_ore";
+    private String mineQty = "0";
+    private String gotoText = "";
+    private String buildFile = "";
+    private String flash;
+    private boolean flashError;
+    private long flashUntil;
 
     public BaritoneScreen(Screen parent) {
         super(GuiThemes.get(), "Baritone");
@@ -95,7 +110,8 @@ public final class BaritoneScreen extends WidgetScreen {
         double headerH = ui.dp(32);
         double searchH = ui.dp(26);
         double gap = ui.dp(8);
-        double bodyTop = pad + headerH + gap + searchH + gap;
+        double controlsH = ui.dp(172);
+        double bodyTop = pad + headerH + gap + searchH + gap + controlsH + gap;
 
         double contentH = baritone == null ? ui.dp(30) : settings.height(baritone, filter());
         double panelH = Math.min(bodyTop + contentH + pad, screenHeight - ui.dp(24));
@@ -156,6 +172,9 @@ public final class BaritoneScreen extends WidgetScreen {
                 hoverClear ? ui.scheme.onSurface() : ui.scheme.onSurfaceVariant());
         }
 
+        // Control panel (fixed between the search field and the settings)
+        drawControls(x, y + pad + headerH + gap + searchH + gap, panelW);
+
         // Body
         double bodyY = y + bodyTop;
         ui.pushClip(x, bodyY, panelW, bodyH);
@@ -172,6 +191,297 @@ public final class BaritoneScreen extends WidgetScreen {
             double thumb = Math.max(ui.dp(18), track * bodyH / (bodyH + overflow));
             ui.gfx.rect(x + panelW - ui.dp(3.5), bodyY + ui.dp(3) + (track - thumb) * scroll / overflow, ui.dp(2), thumb, ui.dp(1),
                 Scheme.withAlpha(ui.scheme.onSurfaceVariant(), 0.45));
+        }
+    }
+
+    // Control panel
+
+    private void drawControls(double x, double y, double panelW) {
+        double pad = ui.dp(10);
+        double contentX = x + pad;
+        double contentW = panelW - pad * 2;
+
+        double labelY = y + ui.dp(8);
+        ui.text(ui.medium(12), I18n.translate("krypton.baritone.control"), contentX, labelY, ui.dp(120), ui.scheme.onSurface());
+        drawStatus(contentX, labelY, contentW);
+
+        double fieldH = ui.dp(24);
+        double labelW = ui.dp(44);
+
+        double mineY = y + ui.dp(22);
+        ui.text(ui.regular(11), I18n.translate("krypton.baritone.mine"), contentX, mineY + fieldH / 2, labelW, ui.scheme.onSurfaceVariant());
+        double qtyW = ui.dp(52);
+        drawField("mineBlocks", mineBlocks, I18n.translate("krypton.baritone.mine_ph"),
+            contentX + labelW, mineY, contentW - labelW - qtyW - ui.dp(6), fieldH);
+        drawField("mineQty", mineQty, "0", contentX + contentW - qtyW, mineY, qtyW, fieldH);
+
+        double gotoY = mineY + ui.dp(30);
+        ui.text(ui.regular(11), I18n.translate("krypton.baritone.goto"), contentX, gotoY + fieldH / 2, labelW, ui.scheme.onSurfaceVariant());
+        drawField("goto", gotoText, I18n.translate("krypton.baritone.goto_ph"),
+            contentX + labelW, gotoY, contentW - labelW, fieldH);
+
+        double buildY = gotoY + ui.dp(30);
+        ui.text(ui.regular(11), I18n.translate("krypton.baritone.build"), contentX, buildY + fieldH / 2, labelW, ui.scheme.onSurfaceVariant());
+        drawField("buildFile", buildFile, I18n.translate("krypton.baritone.build_ph"),
+            contentX + labelW, buildY, contentW - labelW, fieldH);
+
+        double btnH = ui.dp(26);
+        double btnGap = ui.dp(6);
+        double btn1Y = buildY + ui.dp(32);
+        double btn2Y = btn1Y + btnH + btnGap;
+        double colW = (contentW - btnGap * 3) / 4;
+
+        actionButton("act.mine", I18n.translate("krypton.baritone.mine"), contentX, btn1Y, colW, btnH, false, this::actionMine);
+        actionButton("act.goto", I18n.translate("krypton.baritone.goto"), contentX + (colW + btnGap), btn1Y, colW, btnH, false, this::actionGoto);
+        actionButton("act.farm", I18n.translate("krypton.baritone.farm"), contentX + (colW + btnGap) * 2, btn1Y, colW, btnH, false, this::actionFarm);
+        actionButton("act.follow", I18n.translate("krypton.baritone.follow"), contentX + (colW + btnGap) * 3, btn1Y, colW, btnH, false, this::actionFollow);
+        actionButton("act.explore", I18n.translate("krypton.baritone.explore"), contentX, btn2Y, colW, btnH, false, this::actionExplore);
+        actionButton("act.build", I18n.translate("krypton.baritone.build"), contentX + (colW + btnGap), btn2Y, colW, btnH, false, this::actionBuild);
+        actionButton("act.stop", I18n.translate("krypton.baritone.stop"), contentX + (colW + btnGap) * 2, btn2Y, colW * 2 + btnGap, btnH, true, this::actionStop);
+    }
+
+    private void drawField(String id, String value, String placeholder, double x, double y, double w, double h) {
+        boolean focused = id.equals(focusField);
+        boolean hovered = ui.region("baritone.field." + id, x, y, w, h, button -> {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) focusField = id;
+        }, null);
+
+        ui.gfx.rect(x, y, w, h, ui.dp(7), ui.scheme.surfaceContainerHighest());
+        if (focused) {
+            ui.gfx.outline(x, y, w, h, ui.dp(7), Math.max(1, ui.dp(1.2)), ui.scheme.primary());
+        } else if (hovered) {
+            ui.gfx.outline(x, y, w, h, ui.dp(7), Math.max(1, ui.dp(1)), Scheme.withAlpha(ui.scheme.outlineVariant(), 0.7));
+        }
+
+        String shown = value.isEmpty() ? placeholder : value + (focused ? "_" : "");
+        int color = value.isEmpty() ? ui.scheme.onSurfaceVariant() : ui.scheme.onSurface();
+        ui.text(ui.regular(11), shown, x + ui.dp(8), y + h / 2, w - ui.dp(12), color);
+    }
+
+    private void actionButton(String id, String label, double x, double y, double w, double h, boolean danger, Runnable action) {
+        boolean hovered = ui.region("baritone." + id, x, y, w, h, button -> {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) action.run();
+        }, null);
+
+        int fill = danger
+            ? Scheme.withAlpha(ui.scheme.error(), hovered ? 0.32 : 0.18)
+            : hovered ? ui.scheme.primaryContainer() : ui.scheme.surfaceContainerHighest();
+        int color = danger ? ui.scheme.error() : hovered ? ui.scheme.onPrimaryContainer() : ui.scheme.onSurface();
+
+        ui.gfx.rect(x, y, w, h, h / 2, fill);
+        FontAtlas font = ui.medium(11);
+        ui.text(font, label, x + (w - font.width(label)) / 2, y + h / 2, w, color);
+    }
+
+    private void drawStatus(double contentX, double centerY, double contentW) {
+        String text;
+        int color;
+        if (flash != null && System.currentTimeMillis() < flashUntil) {
+            text = flash;
+            color = flashError ? ui.scheme.error() : ui.scheme.primary();
+        } else {
+            text = statusText();
+            color = ui.scheme.onSurfaceVariant();
+        }
+
+        FontAtlas font = ui.regular(11);
+        text = Ui.fit(font, text, Math.max(ui.dp(60), contentW - ui.dp(120)));
+        double textWidth = font.width(text);
+        double textX = contentX + contentW - textWidth;
+        ui.gfx.circle(textX - ui.dp(8), centerY, ui.dp(2.5), color);
+        ui.text(font, text, textX, centerY, textWidth + ui.dp(2), color);
+    }
+
+    private String statusText() {
+        IBaritone baritoneApi = baritoneApi();
+        if (baritoneApi == null) return I18n.translate("krypton.baritone.idle");
+
+        List<String> active = new ArrayList<>();
+        try {
+            if (baritoneApi.getMineProcess().isActive()) active.add(I18n.translate("krypton.baritone.mine"));
+            if (baritoneApi.getBuilderProcess().isActive()) active.add(I18n.translate("krypton.baritone.build"));
+            if (baritoneApi.getFarmProcess().isActive()) active.add(I18n.translate("krypton.baritone.farm"));
+            if (baritoneApi.getFollowProcess().isActive()) active.add(I18n.translate("krypton.baritone.follow"));
+            if (baritoneApi.getExploreProcess().isActive()) active.add(I18n.translate("krypton.baritone.explore"));
+            if (baritoneApi.getCustomGoalProcess().isActive()) active.add(I18n.translate("krypton.baritone.goto"));
+            if (baritoneApi.getGetToBlockProcess().isActive()) active.add(I18n.translate("krypton.baritone.goto"));
+            if (baritoneApi.getElytraProcess().isActive()) active.add(I18n.translate("krypton.baritone.elytra"));
+        } catch (Throwable ignored) {
+        }
+
+        if (active.isEmpty()) return I18n.translate("krypton.baritone.idle");
+
+        StringBuilder status = new StringBuilder(String.join(" • ", active));
+        try {
+            Object goal = baritoneApi.getPathingBehavior().getGoal();
+            if (goal != null) status.append(" → ").append(goal);
+        } catch (Throwable ignored) {
+        }
+        return status.toString();
+    }
+
+    // Actions
+
+    private IBaritone baritoneApi() {
+        try {
+            return BaritoneAPI.getProvider().getPrimaryBaritone();
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private boolean requireWorld(IBaritone api) {
+        if (api == null || mc.player == null || mc.world == null) {
+            setFlash(I18n.translate("krypton.baritone.no_world"), true);
+            return false;
+        }
+        return true;
+    }
+
+    private void setFlash(String text, boolean error) {
+        flash = text;
+        flashError = error;
+        flashUntil = System.currentTimeMillis() + 4000;
+    }
+
+    private void actionMine() {
+        IBaritone api = baritoneApi();
+        if (!requireWorld(api)) return;
+        try {
+            List<String> names = new ArrayList<>();
+            for (String part : mineBlocks.split("[,\\s]+")) {
+                if (!part.isBlank()) names.add(part.trim());
+            }
+            if (names.isEmpty()) {
+                setFlash(I18n.translate("krypton.baritone.mine_empty"), true);
+                return;
+            }
+            int quantity = 0;
+            try {
+                quantity = Math.max(0, Integer.parseInt(mineQty.trim()));
+            } catch (NumberFormatException ignored) {
+            }
+            api.getMineProcess().mineByName(quantity, names.toArray(new String[0]));
+            setFlash(String.format(I18n.translate("krypton.baritone.mining"), String.join(", ", names)), false);
+        } catch (Throwable throwable) {
+            setFlash(String.valueOf(throwable.getMessage()), true);
+        }
+    }
+
+    private void actionGoto() {
+        IBaritone api = baritoneApi();
+        if (!requireWorld(api)) return;
+        try {
+            String text = gotoText.trim();
+            if (text.isEmpty()) {
+                setFlash(I18n.translate("krypton.baritone.goto_ph"), true);
+                return;
+            }
+            String[] parts = text.split("\\s+");
+            boolean coords = false;
+            int xCoord = 0, yCoord = 0, zCoord = 0;
+            if (parts.length == 3) {
+                try {
+                    xCoord = Integer.parseInt(parts[0]);
+                    yCoord = Integer.parseInt(parts[1]);
+                    zCoord = Integer.parseInt(parts[2]);
+                    coords = true;
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            if (coords) {
+                api.getCustomGoalProcess().setGoalAndPath(new GoalBlock(xCoord, yCoord, zCoord));
+            } else {
+                api.getGetToBlockProcess().getToBlock(new BlockOptionalMetaLookup(text));
+            }
+            setFlash(String.format(I18n.translate("krypton.baritone.going"), text), false);
+        } catch (Throwable throwable) {
+            setFlash(String.valueOf(throwable.getMessage()), true);
+        }
+    }
+
+    private void actionFarm() {
+        IBaritone api = baritoneApi();
+        if (!requireWorld(api)) return;
+        try {
+            api.getFarmProcess().farm();
+            setFlash(String.format(I18n.translate("krypton.baritone.started"), I18n.translate("krypton.baritone.farm")), false);
+        } catch (Throwable throwable) {
+            setFlash(String.valueOf(throwable.getMessage()), true);
+        }
+    }
+
+    private void actionFollow() {
+        IBaritone api = baritoneApi();
+        if (!requireWorld(api)) return;
+        try {
+            api.getFollowProcess().follow(entity -> entity instanceof PlayerEntity player && player != mc.player);
+            setFlash(String.format(I18n.translate("krypton.baritone.started"), I18n.translate("krypton.baritone.follow")), false);
+        } catch (Throwable throwable) {
+            setFlash(String.valueOf(throwable.getMessage()), true);
+        }
+    }
+
+    private void actionExplore() {
+        IBaritone api = baritoneApi();
+        if (!requireWorld(api)) return;
+        try {
+            api.getExploreProcess().explore(mc.player.getBlockX(), mc.player.getBlockZ());
+            setFlash(String.format(I18n.translate("krypton.baritone.started"), I18n.translate("krypton.baritone.explore")), false);
+        } catch (Throwable throwable) {
+            setFlash(String.valueOf(throwable.getMessage()), true);
+        }
+    }
+
+    private void actionBuild() {
+        IBaritone api = baritoneApi();
+        if (!requireWorld(api)) return;
+        try {
+            File file = new File(buildFile.trim());
+            if (buildFile.isBlank() || !file.isFile()) {
+                setFlash(I18n.translate("krypton.baritone.bad_file"), true);
+                return;
+            }
+            boolean started = api.getBuilderProcess().build(file.getName(), file, mc.player.getBlockPos());
+            if (started) {
+                setFlash(String.format(I18n.translate("krypton.baritone.building"), file.getName()), false);
+            } else {
+                setFlash(I18n.translate("krypton.baritone.bad_file"), true);
+            }
+        } catch (Throwable throwable) {
+            setFlash(String.valueOf(throwable.getMessage()), true);
+        }
+    }
+
+    private void actionStop() {
+        IBaritone api = baritoneApi();
+        if (!requireWorld(api)) return;
+        try {
+            api.getPathingBehavior().forceCancel();
+            setFlash(I18n.translate("krypton.baritone.stopped"), false);
+        } catch (Throwable throwable) {
+            setFlash(String.valueOf(throwable.getMessage()), true);
+        }
+    }
+
+    private String fieldValue(String id) {
+        return switch (id) {
+            case "mineBlocks" -> mineBlocks;
+            case "mineQty" -> mineQty;
+            case "goto" -> gotoText;
+            case "buildFile" -> buildFile;
+            default -> "";
+        };
+    }
+
+    private void setFieldValue(String id, String value) {
+        switch (id) {
+            case "mineBlocks" -> mineBlocks = value;
+            case "mineQty" -> mineQty = value;
+            case "goto" -> gotoText = value;
+            case "buildFile" -> buildFile = value;
+            default -> {
+            }
         }
     }
 
@@ -255,6 +565,9 @@ public final class BaritoneScreen extends WidgetScreen {
         settings.finishEdit(true);
 
         Ui.Region region = ui.regionAt(ui.mouseX, ui.mouseY);
+        if (!(region != null && region.id() instanceof String id && id.startsWith("baritone.field."))) {
+            focusField = null;
+        }
         if (region != null && region.press() != null) region.press().press(button);
 
         return true;
@@ -305,6 +618,28 @@ public final class BaritoneScreen extends WidgetScreen {
             return true;
         }
 
+        if (focusField != null) {
+            if (key == GLFW.GLFW_KEY_ESCAPE) {
+                focusField = null;
+            } else if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+                switch (focusField) {
+                    case "mineBlocks", "mineQty" -> actionMine();
+                    case "goto" -> actionGoto();
+                    case "buildFile" -> actionBuild();
+                    default -> {
+                    }
+                }
+            } else if (key == GLFW.GLFW_KEY_BACKSPACE) {
+                String value = fieldValue(focusField);
+                if (!value.isEmpty()) {
+                    setFieldValue(focusField, input.hasCtrlOrCmd() ? "" : value.substring(0, value.length() - 1));
+                }
+            } else if (input.isPaste()) {
+                setFieldValue(focusField, fieldValue(focusField) + mc.keyboard.getClipboard().replaceAll("[\\r\\n]", " "));
+            }
+            return true;
+        }
+
         if (armed && ClickGui.isToggleKey(input)) {
             close();
             return true;
@@ -348,8 +683,14 @@ public final class BaritoneScreen extends WidgetScreen {
         if (locked || settings.capturing != null) return false;
 
         String typed = input.asString();
-        if (settings.edit != null) settings.type(typed);
-        else if (input.isValidChar() && !(search.isEmpty() && typed.isBlank()) && search.length() < 48) {
+        if (settings.edit != null) {
+            settings.type(typed);
+        } else if (focusField != null) {
+            if (input.isValidChar()) {
+                String value = fieldValue(focusField) + typed;
+                if (value.length() <= 128) setFieldValue(focusField, value);
+            }
+        } else if (input.isValidChar() && !(search.isEmpty() && typed.isBlank()) && search.length() < 48) {
             search += typed;
             scrollTarget = 0;
         }

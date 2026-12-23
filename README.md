@@ -17,8 +17,17 @@ addons bundled in, behind a custom Material 3 click GUI.
 - Every tab — Baritone, Config, GUI, HUD, Friends, Macros, Profiles and OpSec — opens a
   **Krypton-styled screen** (same settings and actions, our interface, searchable and
   scrollable). Only OpSec's Accounts tab and the HUD drag-editor canvas jump to their
-  original screens. On the title screen, Glazed's giant wordmark background gives way to
-  the vanilla panorama and only the Krypton credit line remains.
+  original screens.
+- The **Baritone tab** is a control panel: automine (blocks + quantity), go to coordinates
+  or a block, farm, follow, explore, autobuild from a schematic file (`.schem` / `.litematic`),
+  and a big Stop button — with a live status line showing the running process. All Baritone
+  settings sit below it.
+- **Active Modules** (Krypton category, on by default) is an always-on HUD list of every
+  module you currently have enabled.
+- Everything reads Krypton: the title screen (Krypton wordmark, Material 3 buttons, no
+  Meteor/Glazed branding, no `meteorclient.com` splash), the server list ("Krypton Servers"
+  with Krypton-styled buttons), the window title, and chat feedback — messages are prefixed
+  `[Krypton]`, never `[Meteor]`.
 - Positions, accent and zoom are remembered in `config/krypton/gui.json`.
 
 ## What's inside

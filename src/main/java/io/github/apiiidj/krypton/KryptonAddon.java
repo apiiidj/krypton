@@ -1,10 +1,13 @@
 package io.github.apiiidj.krypton;
 
 import io.github.apiiidj.krypton.gui.ClickGui;
+import io.github.apiiidj.krypton.modules.ActiveModules;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.events.meteor.KeyEvent;
 import meteordevelopment.meteorclient.events.meteor.MouseClickEvent;
+import meteordevelopment.meteorclient.systems.modules.Category;
+import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.utils.Utils;
 import meteordevelopment.meteorclient.utils.misc.input.KeyAction;
 import meteordevelopment.orbit.EventHandler;
@@ -12,9 +15,20 @@ import meteordevelopment.orbit.EventHandler;
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 public final class KryptonAddon extends MeteorAddon {
+    public static final Category CATEGORY = new Category("Krypton");
+
+    @Override
+    public void onRegisterCategories() {
+        Modules.registerCategory(CATEGORY);
+    }
+
     @Override
     public void onInitialize() {
         MeteorClient.EVENT_BUS.subscribe(this);
+
+        ActiveModules activeModules = new ActiveModules(CATEGORY);
+        Modules.get().add(activeModules);
+        activeModules.enable();
     }
 
     @Override
