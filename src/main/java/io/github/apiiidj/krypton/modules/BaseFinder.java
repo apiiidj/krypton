@@ -451,12 +451,14 @@ public final class BaseFinder extends Module {
         }
 
         if (where == null) {
+            // Singleplayer fallback: the level seed when reachable client-side.
             try {
-                if (mc.getServer() != null) where = "seed:" + mc.getServer().getSeed();
+                Object props = mc.world.getClass().getMethod("getLevelProperties").invoke(mc.world);
+                where = "seed:" + props.getClass().getMethod("getSeed").invoke(props);
             } catch (Throwable ignored) {
             }
         }
-        if (where == null) where = "unknown";
+        if (where == null) where = "local";
 
         return dim + "@" + where;
     }
