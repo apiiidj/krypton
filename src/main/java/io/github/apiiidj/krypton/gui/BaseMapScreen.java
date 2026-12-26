@@ -95,8 +95,6 @@ public final class BaseMapScreen extends WidgetScreen {
 
     @Override
     protected void onRenderBefore(DrawContext context, float delta) {
-        armed = true;
-
         double width = mc.getWindow().getFramebufferWidth();
         double height = mc.getWindow().getFramebufferHeight();
 

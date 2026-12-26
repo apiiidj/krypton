@@ -452,7 +452,7 @@ public final class BaseFinder extends Module {
 
         if (where == null) {
             try {
-                where = "seed:" + mc.world.getSeed();
+                if (mc.getServer() != null) where = "seed:" + mc.getServer().getSeed();
             } catch (Throwable ignored) {
             }
         }
