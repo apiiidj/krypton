@@ -138,7 +138,7 @@ public final class BaseMapScreen extends WidgetScreen {
         ui.text(ui.medium(14), "Base Map", panelX + pad, panelY + headerH / 2, panelW - pad * 2 - closeSize - ui.dp(8), ui.scheme.onSurface());
         boolean hoverClose = ui.mouseX >= closeX && ui.mouseX < closeX + closeSize && ui.mouseY >= closeY && ui.mouseY < closeY + closeSize;
         if (hoverClose) ui.gfx.rect(closeX, closeY, closeSize, closeSize, closeSize / 2, Scheme.withAlpha(ui.scheme.onSurface(), 0.1));
-        ui.text(ui.regular(13), "✕", closeX, closeY + closeSize / 2, closeSize, hoverClose ? ui.scheme.onSurface() : ui.scheme.onSurfaceVariant());
+        ui.text(ui.regular(13), "X", closeX, closeY + closeSize / 2, closeSize, hoverClose ? ui.scheme.onSurface() : ui.scheme.onSurfaceVariant());
 
         // Body split.
         double bodyY = panelY + headerH;
