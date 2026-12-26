@@ -1,5 +1,6 @@
 package io.github.apiiidj.krypton;
 
+import io.github.apiiidj.krypton.gui.BaseMapScreen;
 import io.github.apiiidj.krypton.gui.ClickGui;
 import io.github.apiiidj.krypton.modules.ActiveModules;
 import io.github.apiiidj.krypton.modules.BaseFinder;
@@ -38,6 +39,7 @@ public final class KryptonAddon extends MeteorAddon {
         activeModules.enable();
 
         Modules.get().add(new BaseFinder(CATEGORY));
+        Modules.get().add(new BaseMapScreen.Opener(CATEGORY));
     }
 
     @Override

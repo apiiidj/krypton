@@ -1,5 +1,6 @@
 package io.github.apiiidj.krypton.test;
 
+import io.github.apiiidj.krypton.gui.BaseMapScreen;
 import io.github.apiiidj.krypton.gui.ClickGui;
 import io.github.apiiidj.krypton.modules.BaseFinder;
 import meteordevelopment.meteorclient.gui.tabs.Tab;
@@ -166,7 +167,9 @@ public final class ScreenshotTest {
                 at(60, () -> screenshot(client, "13-hud"));
                 at(65, () -> client.setScreen(new MultiplayerScreen(null)));
                 at(105, () -> screenshot(client, "14-servers"));
-                at(115, () -> finish(client));
+                at(120, () -> client.setScreen(new BaseMapScreen(client.currentScreen)));
+                at(145, () -> screenshot(client, "15-basemap"));
+                at(160, () -> finish(client));
             }
 
             if (!QUEUE.isEmpty()) {
